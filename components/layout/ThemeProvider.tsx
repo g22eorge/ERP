@@ -4,12 +4,23 @@ import { createContext, useContext, useEffect, useState } from "react";
 
 type Theme = "system" | "dark" | "light";
 
+interface OrgBranding {
+  name: string;
+  logoUrl?: string | null;
+  primaryColor?: string | null;
+}
+
 interface ThemeContextValue {
   theme: Theme;
   toggle: () => void;
+  org: OrgBranding | null;
 }
 
-const ThemeContext = createContext<ThemeContextValue>({ theme: "system", toggle: () => {} });
+export const ThemeContext = createContext<ThemeContextValue>({
+  theme: "system",
+  toggle: () => {},
+  org: null,
+});
 
 export function useTheme() {
   return useContext(ThemeContext);
@@ -18,9 +29,11 @@ export function useTheme() {
 export function ThemeProvider({
   children,
   initialTheme,
+  org,
 }: {
   children: React.ReactNode;
   initialTheme: Theme;
+  org: OrgBranding | null;
 }) {
   const [theme, setTheme] = useState<Theme>(initialTheme);
 
@@ -42,7 +55,7 @@ export function ThemeProvider({
   }
 
   return (
-    <ThemeContext.Provider value={{ theme, toggle }}>
+    <ThemeContext.Provider value={{ theme, toggle, org }}>
       {children}
     </ThemeContext.Provider>
   );

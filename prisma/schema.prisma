@@ -153,12 +153,14 @@ enum OrgBillingStatus {
 }
 
 model Organization {
-  id       String  @id @default(cuid())
-  name     String
-  slug     String  @unique
-  domain   String? @unique
-  plan     OrgPlan @default(STARTER)
-  isActive Boolean @default(true)
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  domain      String?  @unique
+  logoUrl     String?
+  primaryColor String?
+  plan        OrgPlan  @default(STARTER)
+  isActive    Boolean  @default(true)
 
   // Flutterwave subscription tracking
   billingStatus     OrgBillingStatus @default(TRIALING)

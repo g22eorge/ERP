@@ -5,6 +5,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { Inter } from "next/font/google";
 
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
+import { prisma } from "@/lib/prisma";
 import "./globals.css";
 
 // Inter — industry standard for business SaaS dashboards (Stripe, Linear, Figma).
@@ -80,10 +81,29 @@ export default async function RootLayout({
 
   const themeClass = stored === "light" ? "light" : "theme-blackgold";
 
+  // Resolve tenant branding from the response headers set by the proxy.
+  const headersList = await headers();
+  const orgId = headersList.get("x-org-id");
+  let orgBranding: { name: string; logoUrl?: string | null; primaryColor?: string | null } | null = null;
+  if (orgId) {
+    const org = await prisma.organization.findUnique({
+      where: { id: orgId },
+      select: { name: true, logoUrl: true, primaryColor: true },
+    });
+    if (org) {
+      orgBranding = { name: org.name, logoUrl: org.logoUrl ?? null, primaryColor: org.primaryColor ?? null };
+    }
+  }
+
+  // If we have an accent color from the organization, apply it as a CSS custom property on the <html> element.
+  const htmlStyle: React.CSSProperties = orgBranding?.primaryColor
+    ? { "--accent": orgBranding.primaryColor } as React.CSSProperties
+    : undefined;
+
   return (
-    <html lang="en" className={`${inter.variable} h-full antialiased${themeClass ? " " + themeClass : ""}`} suppressHydrationWarning>
+    <html lang="en" className={`${inter.variable} h-full antialiased${themeClass ? " " + themeClass : ""}`} suppressHydrationWarning style={htmlStyle}>
       <body className="min-h-full text-[var(--ink)]" style={{ background: "var(--page-bg)" }}>
-        <ThemeProvider initialTheme={initialTheme}>
+        <ThemeProvider initialTheme={initialTheme} org={orgBranding}>
           {children}
           <Toaster richColors />
         </ThemeProvider>
