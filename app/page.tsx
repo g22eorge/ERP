@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 
 import { getSession } from "@/lib/session";
 import { TicketForm } from "@/components/public/TicketForm";
@@ -9,10 +10,11 @@ import { AppLogoDark } from "@/components/ui/AppLogo";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
+  const headersList = await headers();
+  const orgName = headersList.get("x-org-name") ?? "Duuka Pro Max";
   return {
-    title: "Techserve ICT Solutions — ICT Service Operations Platform",
-    description:
-      "Submit ICT support tickets and complaints. Techserve ICT Solutions is a customised platform for service operations, repairs, and ICT management.",
+    title: `${orgName} — ICT Service Operations Platform`,
+    description: `Submit ICT support tickets and complaints. ${orgName} is a customised platform for service operations, repairs, and ICT management.`,
     alternates: { canonical: "/" },
   };
 }
@@ -59,6 +61,10 @@ export default async function Page() {
   const session = await getSession();
   if (session?.user) redirect("/dashboard");
 
+  // Resolve tenant branding from headers (set by proxy)
+  const headersList = await headers();
+  const orgName = headersList.get("x-org-name") ?? "Duuka Pro Max";
+
   return (
     <main className="relative min-h-screen overflow-x-hidden bg-[#0a1628] text-white">
       {/* Ambient glow */}
@@ -93,7 +99,7 @@ export default async function Page() {
 
         <h1 className="mt-6 text-4xl font-black leading-[1.05] tracking-tight md:text-5xl">
           <span className="bg-gradient-to-r from-[#60A5FA] via-[#4F8EF7] to-[#3B82F6] bg-clip-text text-transparent">
-            Helping Techserve ICT Solutions
+            Helping {orgName}
           </span><br />
           Deliver ICT Services Better
         </h1>
@@ -206,19 +212,19 @@ export default async function Page() {
       <section className="mx-auto max-w-5xl px-4 py-12">
         <div className="rounded-2xl border border-white/8 bg-gradient-to-br from-white/[0.04] to-transparent p-8 text-center md:p-12">
           <AppLogoDark height={48} className="mx-auto mb-4 justify-center" />
-          <h3 className="text-lg font-bold text-white">Techserve ICT Solutions</h3>
+          <h3 className="text-lg font-bold text-white">{orgName}</h3>
           <p className="mx-auto mt-2 max-w-lg text-[13px] leading-relaxed text-white/45">
             A customised ICT service operations platform — managing service requests, jobs, clients, quotations, invoices, receipts, and operational reports.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <a
-              href="https://wa.me/256756844448?text=Hi%2C%20I%27m%20interested%20in%20the%20Techserve%20ICT%20Solutions%20service%20operations%20platform."
+              href={"https://wa.me/256756844448?text=" + encodeURIComponent(`Hi, I'm interested in the ${orgName} service operations platform.`)}
               target="_blank" rel="noreferrer"
               className="inline-flex items-center gap-2 rounded-xl px-6 py-2.5 text-sm font-bold text-black shadow-[0_4px_20px_rgba(230,198,92,0.25)] transition hover:opacity-90"
               style={{ background: "linear-gradient(180deg,#60A5FA 0%,#3B82F6 100%)" }}
             >
               <svg viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4" aria-hidden><path d={WA_PATH}/></svg>
-              Contact Techserve ICT Solutions
+              Contact {orgName}
             </a>
             <a
               href="tel:+256756844448"
@@ -250,9 +256,9 @@ export default async function Page() {
               </a>
             </nav>
           </div>
-          <p className="mt-4 text-center text-[11px] text-white/20">
-            © {new Date().getFullYear()} Techserve Solutions Limited. All Rights Reserved.
-          </p>
+           <p className="mt-4 text-center text-[11px] text-white/20">
+             © {new Date().getFullYear()} {orgName} Solutions Limited. All Rights Reserved.
+           </p>
         </div>
       </footer>
     </main>
