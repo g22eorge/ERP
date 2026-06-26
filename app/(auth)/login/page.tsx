@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 
 import { LoginForm } from "@/app/(auth)/login/login-form";
 import { prisma } from "@/lib/prisma";
@@ -18,6 +19,10 @@ export default async function LoginPage() {
     redirect("/dashboard");
   }
 
+  // Resolve tenant branding
+  const headersList = await headers();
+  const orgName = headersList.get("x-org-name") ?? "Duuka Pro Max";
+
   return (
     <main className="theme-blackgold min-h-dvh bg-[#0a1628]">
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
@@ -31,10 +36,10 @@ export default async function LoginPage() {
           <div className="mb-8 flex justify-center">
             <div className="flex items-center gap-3">
               <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#4F8EF7] font-black text-white text-base">
-                TI
+                {orgName.charAt(0).toUpperCase()}
               </span>
               <span>
-                <span className="block text-sm font-bold text-white">Techserve ICT Solutions</span>
+                <span className="block text-sm font-bold text-white">{orgName}</span>
                 <span className="block text-[12px] text-white/40">Service Desk</span>
               </span>
             </div>
@@ -59,7 +64,7 @@ export default async function LoginPage() {
             </Link>
             <span>·</span>
             <p>
-              © {new Date().getFullYear()} Techserve Solutions Limited. All Rights Reserved.
+              © {new Date().getFullYear()} {orgName} Solutions Limited. All Rights Reserved.
             </p>
           </div>
         </div>

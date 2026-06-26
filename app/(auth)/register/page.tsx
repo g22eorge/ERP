@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 
 import { RegisterForm } from "./register-form";
 import { AppLogoDark } from "@/components/ui/AppLogo";
@@ -19,6 +20,10 @@ export default async function RegisterPage() {
   if (validUser?.isActive && validUser.orgId) redirect("/dashboard");
   // Logged in but no org → finish onboarding.
   if (validUser?.isActive) redirect("/onboarding");
+
+  // Resolve tenant branding
+  const headersList = await headers();
+  const orgName = headersList.get("x-org-name") ?? "Duuka Pro Max";
 
   return (
     <main className="theme-blackgold min-h-dvh bg-[#0a1628]">
@@ -40,7 +45,7 @@ export default async function RegisterPage() {
 
           <div className="relative space-y-8">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#4F8EF7]/70">Techserve ICT Solutions</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#4F8EF7]/70">{orgName}</p>
               <h1 className="mt-3 text-3xl font-semibold leading-snug text-white xl:text-4xl">
                 Your operations,<br />fully organised
               </h1>
@@ -63,7 +68,7 @@ export default async function RegisterPage() {
             </div>
           </div>
 
-          <p className="relative text-[13px] text-white/25">© {new Date().getFullYear()} Techserve Solutions Limited</p>
+          <p className="relative text-[13px] text-white/25">© {new Date().getFullYear()} {orgName} Solutions Limited</p>
         </section>
 
         {/* ── Right: register form ── */}
