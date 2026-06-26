@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { Toaster } from "sonner";
 import { Analytics } from "@vercel/analytics/next";
 import { Inter } from "next/font/google";
@@ -21,38 +21,44 @@ const inter = Inter({
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXT_PUBLIC_APP_URL || "https://localhost:3000";
 const ogImage = `${siteUrl}/opengraph-image`;
 
-export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title: {
-    default: "Techserve ICT Solutions",
-    template: "%s | Techserve ICT Solutions",
-  },
-  description: "A customised ICT service operations platform for Techserve ICT Solutions — managing service requests, jobs, clients, and operations.",
-  alternates: { canonical: "/" },
-  openGraph: {
-    title: "Techserve ICT Solutions",
-    description: "A customised ICT service operations platform for Techserve ICT Solutions.",
-    url: "/",
-    siteName: "Techserve ICT Solutions",
-    type: "website",
-    images: [{ url: ogImage, width: 512, height: 512, alt: "Techserve ICT Solutions" }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Techserve ICT Solutions",
-    description: "A customised ICT service operations platform for Techserve ICT Solutions.",
-    images: [ogImage],
-  },
-  icons: {
-    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
-    apple: [{ url: "/apple-icon", type: "image/png" }],
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: { index: true, follow: true, "max-snippet": -1, "max-image-preview": "large" },
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const headersList = await headers();
+  const orgName = headersList.get("x-org-name") ?? "Techserve ICT Solutions";
+  const siteName = orgName;
+
+  return {
+    metadataBase: new URL(siteUrl),
+    title: {
+      default: orgName,
+      template: `%s | ${orgName}`,
+    },
+    description: `A customised ICT service operations platform for ${orgName} — managing service requests, jobs, clients, and operations.`,
+    alternates: { canonical: "/" },
+    openGraph: {
+      title: orgName,
+      description: `A customised ICT service operations platform for ${orgName}.`,
+      url: "/",
+      siteName,
+      type: "website",
+      images: [{ url: ogImage, width: 512, height: 512, alt: orgName }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: orgName,
+      description: `A customised ICT service operations platform for ${orgName}.`,
+      images: [ogImage],
+    },
+    icons: {
+      icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+      apple: [{ url: "/apple-icon", type: "image/png" }],
+    },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: { index: true, follow: true, "max-snippet": -1, "max-image-preview": "large" },
+    },
+  };
+}
 
 export const viewport: Viewport = {
   width: "device-width",

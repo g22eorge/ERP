@@ -4,12 +4,13 @@ type Props = {
   height?: number;
   className?: string;
   priority?: boolean;
+  alt?: string;
 };
 
-function NeutralLogo({ height = 40, className = "" }: Props) {
+function NeutralLogo({ height = 40, className = "", alt = "Logo" }: Props) {
   const box = Math.max(28, Math.round(height * 0.8));
   return (
-    <span className={`inline-flex items-center gap-2 ${className}`}>
+    <span className={`inline-flex items-center gap-2 ${className}`} aria-label={alt}>
       <span
         className="inline-flex shrink-0 items-center justify-center rounded-xl bg-[#4F8EF7] font-black text-white"
         style={{ width: box, height: box, fontSize: Math.max(11, Math.round(box * 0.34)) }}

@@ -440,6 +440,7 @@ async function main() {
         id: TIIS_ORG_ID,
         name: "Techserve ICT Solutions",
         slug: "techserve",
+        domain: "tiis.netlify.app",
         plan: "GROWTH",
         baseCurrency: "UGX",
       },
@@ -447,11 +448,12 @@ async function main() {
   } else {
     await prisma.organization.upsert({
       where: { id: TIIS_ORG_ID },
-      update: { name: "Techserve ICT Solutions", slug: "techserve", plan: "GROWTH", isActive: true },
+      update: { name: "Techserve ICT Solutions", slug: "techserve", domain: "tiis.netlify.app", plan: "GROWTH", isActive: true },
       create: {
         id: TIIS_ORG_ID,
         name: "Techserve ICT Solutions",
         slug: "techserve",
+        domain: "tiis.netlify.app",
         plan: "GROWTH",
         isActive: true,
         baseCurrency: "UGX",

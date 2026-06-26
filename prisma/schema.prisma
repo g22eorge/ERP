@@ -156,6 +156,7 @@ model Organization {
   id       String  @id @default(cuid())
   name     String
   slug     String  @unique
+  domain   String? @unique
   plan     OrgPlan @default(STARTER)
   isActive Boolean @default(true)
 

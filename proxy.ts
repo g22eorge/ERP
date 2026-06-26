@@ -5,6 +5,7 @@ import { getSessionCookie } from "better-auth/cookies";
 import { NextRequest, NextResponse } from "next/server";
 
 import { checkRateLimit, rateLimitHeaders } from "@/lib/rate-limit";
+import { resolveTenant } from "@/lib/tenant";
 
 const PUBLIC_PATHS = [
   // Auth
@@ -52,12 +53,25 @@ function clientIp(req: NextRequest): string {
   return req.headers.get("x-real-ip") ?? "unknown";
 }
 
-export function proxy(req: NextRequest) {
+export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const ip = clientIp(req);
+  const host = req.headers.get("host");
+  const tenant = await resolveTenant(host);
+
+  /** Attach tenant headers to the response if a tenant was resolved. */
+  const withOrgHeaders = (res: NextResponse): NextResponse => {
+    if (tenant) {
+      res.headers.set("x-org-id", tenant.id);
+      res.headers.set("x-org-name", tenant.name);
+      res.headers.set("x-org-slug", tenant.slug);
+      res.headers.set("x-org-plan", tenant.plan);
+    }
+    return res;
+  };
 
   if (pathname === "/api/admin/db-fix/route.ts") {
-    return NextResponse.redirect(new URL("/api/admin/db-fix", req.url));
+    return withOrgHeaders(NextResponse.redirect(new URL("/api/admin/db-fix", req.url)));
   }
 
   // ── Rate limiting ───────────────────────────────────────────────────────────
@@ -69,9 +83,11 @@ export function proxy(req: NextRequest) {
       windowMs: 60 * 1000,
     });
     if (!allowed) {
-      return NextResponse.json(
-        { error: "Rate limit exceeded." },
-        { status: 429, headers: rateLimitHeaders(retryAfterMs) },
+      return withOrgHeaders(
+        NextResponse.json(
+          { error: "Rate limit exceeded." },
+          { status: 429, headers: rateLimitHeaders(retryAfterMs) },
+        )
       );
     }
   }
@@ -83,9 +99,11 @@ export function proxy(req: NextRequest) {
       windowMs: 60 * 60 * 1000,
     });
     if (!allowed) {
-      return NextResponse.json(
-        { error: "Too many submissions. Please try again later." },
-        { status: 429, headers: rateLimitHeaders(retryAfterMs) },
+      return withOrgHeaders(
+        NextResponse.json(
+          { error: "Too many submissions. Please try again later." },
+          { status: 429, headers: rateLimitHeaders(retryAfterMs) },
+        )
       );
     }
   }
@@ -101,9 +119,11 @@ export function proxy(req: NextRequest) {
       windowMs: 60 * 1000,
     });
     if (!allowed) {
-      return NextResponse.json(
-        { error: "Too many requests." },
-        { status: 429, headers: rateLimitHeaders(retryAfterMs) },
+      return withOrgHeaders(
+        NextResponse.json(
+          { error: "Too many requests." },
+          { status: 429, headers: rateLimitHeaders(retryAfterMs) },
+        )
       );
     }
   }
@@ -111,24 +131,24 @@ export function proxy(req: NextRequest) {
   // ── Auth gate ───────────────────────────────────────────────────────────────
 
   if (pathname === "/") {
-    return NextResponse.next();
+    return withOrgHeaders(NextResponse.next());
   }
 
   const session = getSessionCookie(req);
 
   // Root landing page and all explicitly public paths are always accessible.
   if (PUBLIC_PATHS.some((p) => pathname.startsWith(p))) {
-    return NextResponse.next();
+    return withOrgHeaders(NextResponse.next());
   }
 
   if (!session) {
     const loginUrl = new URL("/login", req.url);
     loginUrl.searchParams.set("callbackURL", pathname);
-    return NextResponse.redirect(loginUrl);
+    return withOrgHeaders(NextResponse.redirect(loginUrl));
   }
 
   // Authenticated users without an org land on /onboarding.
-  return NextResponse.next();
+  return withOrgHeaders(NextResponse.next());
 }
 
 export const config = {
