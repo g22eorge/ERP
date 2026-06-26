@@ -142,6 +142,8 @@ export default async function BrandingPage({
   let selectedJobCardKey = "job_card_classic";
   let selectedReceiptKey = "receipt_classic";
   let quotePreview = "DOC 06/2026/01";
+  let orgLogoUrl: string = "";
+  let orgPrimaryColor: string = "#000000";
   let settingsLoaded = false;
   const _opErrors: string[] = [];
 
@@ -159,13 +161,18 @@ export default async function BrandingPage({
     } catch {
       preview = null;
     }
-    try {
-      const orgRow = await prisma.organization.findUnique({ where: { id: orgId }, select: { plan: true } });
-      plan = orgRow?.plan ?? "STARTER";
-    } catch (err) {
-      _opErrors.push(`org: ${err instanceof Error ? err.message : String(err)}`);
-      plan = "STARTER";
-    }
+     try {
+       const orgRow = await prisma.organization.findUnique({
+         where: { id: orgId },
+         select: { plan: true, logoUrl: true, primaryColor: true },
+       });
+       plan = orgRow?.plan ?? "STARTER";
+       orgLogoUrl = orgRow?.logoUrl ?? "";
+       orgPrimaryColor = orgRow?.primaryColor ?? "#000000";
+     } catch (err) {
+       _opErrors.push(`org: ${err instanceof Error ? err.message : String(err)}`);
+       plan = "STARTER";
+     }
 
     try {
       invoiceTemplates = splitTemplatesByPlan("INVOICE", plan);
@@ -304,44 +311,86 @@ export default async function BrandingPage({
 
     const currentSettings = await getDocumentBrandingSettings(saveOrgId);
 
-    await saveDocumentBrandingSettings(saveOrgId, {
-      ...defaultBranding,
-      id: "singleton",
-      companyName: sanitizeText(parsed.data.companyName),
-      companyTagline: sanitizeOptionalText(parsed.data.companyTagline) ?? "",
-      companyAddressLine1: sanitizeText(parsed.data.companyAddressLine1),
-      companyAddressLine2: sanitizeText(parsed.data.companyAddressLine2),
-      companyContacts: sanitizeText(parsed.data.companyContacts),
-      companyEmail: sanitizeOptionalText(parsed.data.companyEmail) ?? "",
-      companyWebsite: sanitizeOptionalText(parsed.data.companyWebsite) ?? "",
-      companyLogoUrl: currentSettings.companyLogoUrl ?? "",
-      documentTitle: sanitizeText(parsed.data.documentTitle),
-      quotePrefix: sanitizeText(parsed.data.quotePrefix),
-      quoteFormat: sanitizeText(parsed.data.quoteFormat),
-      quoteValidityDays: parsed.data.quoteValidityDays,
-      sequencePadLength: parsed.data.sequencePadLength,
-      vatDefaultApplicable: parsed.data.vatDefaultApplicable === "true",
-      vatRatePercent: parsed.data.vatRatePercent,
-      vatLabel: sanitizeText(parsed.data.vatLabel),
-      termsText: sanitizeText(parsed.data.termsText),
-      footerText: sanitizeText(parsed.data.footerText),
-      signatureCompanyLabel: sanitizeText(parsed.data.signatureCompanyLabel),
-      signatureClientLabel: sanitizeText(parsed.data.signatureClientLabel),
-      primaryColor: parsed.data.primaryColor,
-      secondaryColor: parsed.data.secondaryColor,
-      accentColor: parsed.data.accentColor,
-      backgroundColor: parsed.data.backgroundColor,
-      surfaceColor: parsed.data.surfaceColor,
-      borderColor: parsed.data.borderColor,
+     await saveDocumentBrandingSettings(saveOrgId, {
+       ...defaultBranding,
+       id: "singleton",
+       companyName: sanitizeText(parsed.data.companyName),
+       companyTagline: sanitizeOptionalText(parsed.data.companyTagline) ?? "",
+       companyAddressLine1: sanitizeText(parsed.data.companyAddressLine1),
+       companyAddressLine2: sanitizeText(parsed.data.companyAddressLine2),
+       companyContacts: sanitizeText(parsed.data.companyContacts),
+       companyEmail: sanitizeOptionalText(parsed.data.companyEmail) ?? "",
+       companyWebsite: sanitizeOptionalText(parsed.data.companyWebsite) ?? "",
+       companyLogoUrl: currentSettings.companyLogoUrl ?? "",
+       documentTitle: sanitizeText(parsed.data.documentTitle),
+       quotePrefix: sanitizeText(parsed.data.quotePrefix),
+       quoteFormat: sanitizeText(parsed.data.quoteFormat),
+       quoteValidityDays: parsed.data.quoteValidityDays,
+       sequencePadLength: parsed.data.sequencePadLength,
+       vatDefaultApplicable: parsed.data.vatDefaultApplicable === "true",
+       vatRatePercent: parsed.data.vatRatePercent,
+       vatLabel: sanitizeText(parsed.data.vatLabel),
+       termsText: sanitizeText(parsed.data.termsText),
+       footerText: sanitizeText(parsed.data.footerText),
+       signatureCompanyLabel: sanitizeText(parsed.data.signatureCompanyLabel),
+       signatureClientLabel: sanitizeText(parsed.data.signatureClientLabel),
+       primaryColor: parsed.data.primaryColor,
+       secondaryColor: parsed.data.secondaryColor,
+       accentColor: parsed.data.accentColor,
+       backgroundColor: parsed.data.backgroundColor,
+       surfaceColor: parsed.data.surfaceColor,
+       borderColor: parsed.data.borderColor,
 
-      invoiceTemplateKey: resolveTemplateKey({ kind: "INVOICE", requestedKey: parsed.data.invoiceTemplateKey, plan: actionPlan }),
-      quotationTemplateKey: resolveTemplateKey({ kind: "QUOTATION", requestedKey: parsed.data.quotationTemplateKey, plan: actionPlan }),
-      jobCardTemplateKey: resolveTemplateKey({ kind: "JOB_CARD", requestedKey: parsed.data.jobCardTemplateKey, plan: actionPlan }),
-      receiptTemplateKey: resolveTemplateKey({ kind: "RECEIPT", requestedKey: parsed.data.receiptTemplateKey, plan: actionPlan }),
-    });
+       invoiceTemplateKey: resolveTemplateKey({ kind: "INVOICE", requestedKey: parsed.data.invoiceTemplateKey, plan: actionPlan }),
+       quotationTemplateKey: resolveTemplateKey({ kind: "QUOTATION", requestedKey: parsed.data.quotationTemplateKey, plan: actionPlan }),
+       jobCardTemplateKey: resolveTemplateKey({ kind: "JOB_CARD", requestedKey: parsed.data.jobCardTemplateKey, plan: actionPlan }),
+       receiptTemplateKey: resolveTemplateKey({ kind: "RECEIPT", requestedKey: parsed.data.receiptTemplateKey, plan: actionPlan }),
+     });
 
-    revalidatePath("/settings/branding");
-    redirect("/settings/branding?profileSaved=1");
+     // Update organization-level branding (for app UI)
+     const rawOrgPrimary = String(formData.get("orgPrimaryColor") ?? "").trim();
+     const rawOrgLogo = String(formData.get("orgLogoUrl") ?? "").trim();
+     const orgPrimaryColor = rawOrgPrimary === "" ? null : rawOrgPrimary;
+     const orgLogoUrl = rawOrgLogo === "" ? null : rawOrgLogo;
+
+     if (orgPrimaryColor && !/^#[0-9A-Fa-f]{6}$/.test(orgPrimaryColor)) {
+       redirect(`/settings/branding?error=Invalid+primary+color+format`);
+     }
+     if (orgLogoUrl && !/^https?:\/\/.+/.test(orgLogoUrl)) {
+       redirect(`/settings/branding?error=Invalid+logo+URL`);
+     }
+
+     if (orgPrimaryColor !== null || orgLogoUrl !== null) {
+       try {
+         const currentOrg = await prisma.organization.findUnique({
+           where: { id: saveOrgId },
+           select: { primaryColor: true, logoUrl: true },
+         }).catch(() => null);
+         const updateData: { primaryColor?: string | null; logoUrl?: string | null } = {};
+         if (orgPrimaryColor !== null) {
+           updateData.primaryColor = orgPrimaryColor;
+         } else if (currentOrg) {
+           updateData.primaryColor = null;
+         }
+         if (orgLogoUrl !== null) {
+           updateData.logoUrl = orgLogoUrl;
+         } else if (currentOrg) {
+           updateData.logoUrl = null;
+         }
+         if (Object.keys(updateData).length > 0) {
+           await prisma.organization.update({
+             where: { id: saveOrgId },
+             data: updateData,
+           });
+         }
+       } catch (err) {
+         console.error("Failed to update org branding:", err);
+         redirect(`/settings/branding?error=Failed+to+update+org+branding`);
+       }
+     }
+
+     revalidatePath("/settings/branding");
+     redirect("/settings/branding?profileSaved=1");
   }
 
   return (
@@ -481,6 +530,35 @@ export default async function BrandingPage({
 
         <div className="border-t border-[var(--line)] px-4 py-3">
           <button type="submit" className="btn-premium rounded-lg px-4 py-1.5 text-[13px]">Save branding</button>
+        </div>
+
+        <div className="border-t border-[var(--line)] p-4">
+          <p className="mb-3 text-[12px] font-bold uppercase tracking-[0.2em] text-[var(--ink-muted)]/70">App branding (header/emails)</p>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <div className="flex items-center gap-2">
+              <label className="text-[13px] text-[var(--ink-muted)]">Primary color</label>
+              <input
+                type="color"
+                name="orgPrimaryColor"
+                defaultValue={orgPrimaryColor}
+                className="h-8 w-10 cursor-pointer rounded border"
+              />
+            </div>
+            <div>
+              <label htmlFor="orgLogoUrl" className="mb-1 block text-[13px] text-[var(--ink-muted)]">
+                Logo URL (optional)
+              </label>
+              <input
+                name="orgLogoUrl"
+                defaultValue={orgLogoUrl}
+                placeholder="https://..."
+                className="w-full rounded-lg border border-[var(--line)] bg-[var(--panel-strong)] px-3 py-1.5 text-[13px] outline-none focus:border-[var(--accent)]/50 focus:ring-2 focus:ring-[var(--accent)]/14"
+              />
+              <p className="mt-1 text-[12px] text-[var(--ink-muted)]">
+                Full URL to a logo image. Used in header and emails.
+              </p>
+            </div>
+          </div>
         </div>
       </form>
 
