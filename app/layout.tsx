@@ -96,12 +96,12 @@ export default async function RootLayout({
   }
 
   // If we have an accent color from the organization, apply it as a CSS custom property on the <html> element.
-  const htmlStyle: React.CSSProperties = orgBranding?.primaryColor
+  const accentStyle = orgBranding?.primaryColor
     ? { "--accent": orgBranding.primaryColor } as React.CSSProperties
     : undefined;
 
   return (
-    <html lang="en" className={`${inter.variable} h-full antialiased${themeClass ? " " + themeClass : ""}`} suppressHydrationWarning style={htmlStyle}>
+    <html lang="en" className={`${inter.variable} h-full antialiased${themeClass ? " " + themeClass : ""}`} suppressHydrationWarning style={accentStyle}>
       <body className="min-h-full text-[var(--ink)]" style={{ background: "var(--page-bg)" }}>
         <ThemeProvider initialTheme={initialTheme} org={orgBranding}>
           {children}
