@@ -12,7 +12,7 @@ type Props = {
 
 function NeutralLogo({ height = 40, className = "", alt = "Logo" }: Props) {
   const { org } = useContext(ThemeContext);
-  const orgName = org?.name ?? "Techserve ICT Solutions";
+  const orgName = org?.name ?? "Duuka Pro Max";
   const logoUrl = org?.logoUrl ?? null;
 
   const box = Math.max(28, Math.round(height * 0.8));

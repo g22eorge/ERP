@@ -24,7 +24,7 @@ const ogImage = `${siteUrl}/opengraph-image`;
 
 export async function generateMetadata(): Promise<Metadata> {
   const headersList = await headers();
-  const orgName = headersList.get("x-org-name") ?? "Techserve ICT Solutions";
+  const orgName = headersList.get("x-org-name") ?? "Duuka Pro Max";
   const siteName = orgName;
 
   return {
