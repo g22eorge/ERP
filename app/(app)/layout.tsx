@@ -13,7 +13,7 @@ import { prisma } from "@/lib/prisma";
 import { requireOrgSession } from "@/lib/org-context";
 import { sendTrialExpiryWarning } from "@/lib/email";
 import { checkIsPlatformAdmin } from "@/lib/platform-admin";
-import { getOrgModules } from "@/lib/module-access";
+ import { getOrgModules, ALL_MODULES } from "@/lib/module-access";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -108,43 +108,45 @@ export default async function AppLayout({
       ? { orgId, status: "RECEIVED" as JobStatus, assignedToId: session.user.id }
       : { orgId, status: "RECEIVED" as JobStatus };
 
-  const canViewProcurement = ["ADMIN", "MANAGER", "TECH_MANAGER", "OPS"].includes(user.role);
-  const purchaseRequestAttentionWhere: Prisma.PurchaseRequestWhereInput = {
-    orgId,
-    status: PurchaseRequestStatus.SUBMITTED,
-  };
-  const purchaseOrderAttentionWhere: Prisma.PurchaseOrderWhereInput = {
-    orgId,
-    status: { in: [PurchaseOrderStatus.ORDERED, PurchaseOrderStatus.PARTIAL] },
-    OR: [
-      { status: PurchaseOrderStatus.PARTIAL },
-      { expectedAt: { lt: now } },
-    ],
-  };
+   const canViewProcurement = ["ADMIN", "MANAGER", "TECH_MANAGER", "OPS"].includes(user.role);
+   const purchaseRequestAttentionWhere: Prisma.PurchaseRequestWhereInput = {
+     orgId,
+     status: PurchaseRequestStatus.SUBMITTED,
+   };
+   const purchaseOrderAttentionWhere: Prisma.PurchaseOrderWhereInput = {
+     orgId,
+     status: { in: [PurchaseOrderStatus.ORDERED, PurchaseOrderStatus.PARTIAL] },
+     OR: [
+       { status: PurchaseOrderStatus.PARTIAL },
+       { expectedAt: { lt: now } },
+     ],
+   };
 
-  // Defensive: wrap Promise.all so a single failing query doesn't crash the entire layout.
-  let partsForReorder: { qtyOnHand: number; reorderLevel: number }[] = [];
-  let paymentFollowupCount = 0;
-  let receivedJobsCount = 0;
-  let pendingRequestsCount = 0;
-  let openComplaintsCount = 0;
-  let purchaseRequestAttentionCount = 0;
-  let purchaseOrderAttentionCount = 0;
-   let enabledModules: Set<OrgModule> = new Set<OrgModule>();
-  let orgUsers: { id: string; name: string; email: string; role: string; isActive: boolean }[] = [];
+   // Admin bypass: all modules accessible. Otherwise use plan defaults.
+   const enabledModules: Set<OrgModule> =
+     user.role === "ADMIN" ? new Set(ALL_MODULES) : await getOrgModules(orgId);
 
-  try {
-    [
-      partsForReorder,
-      paymentFollowupCount,
-      receivedJobsCount,
-      pendingRequestsCount,
-      openComplaintsCount,
-      purchaseRequestAttentionCount,
-      purchaseOrderAttentionCount,
-      enabledModules,
-      orgUsers,
-    ] = await Promise.all([
+   // Defensive: wrap Promise.all so a single failing query doesn't crash the entire layout.
+   let partsForReorder: { qtyOnHand: number; reorderLevel: number }[] = [];
+   let paymentFollowupCount = 0;
+   let receivedJobsCount = 0;
+   let pendingRequestsCount = 0;
+   let openComplaintsCount = 0;
+   let purchaseRequestAttentionCount = 0;
+   let purchaseOrderAttentionCount = 0;
+   let orgUsers: { id: string; name: string; email: string; role: string; isActive: boolean }[] = [];
+
+   try {
+     [
+       partsForReorder,
+       paymentFollowupCount,
+       receivedJobsCount,
+       pendingRequestsCount,
+       openComplaintsCount,
+       purchaseRequestAttentionCount,
+       purchaseOrderAttentionCount,
+       orgUsers,
+     ] = await Promise.all([
       prisma.part.findMany({
         where: { orgId, isActive: true, reorderLevel: { gt: 0 } },
         select: { qtyOnHand: true, reorderLevel: true },
@@ -168,18 +170,17 @@ export default async function AppLayout({
       canViewProcurement
         ? prisma.purchaseRequest.count({ where: purchaseRequestAttentionWhere }).catch(() => 0)
         : 0,
-      canViewProcurement
-        ? prisma.purchaseOrder.count({ where: purchaseOrderAttentionWhere }).catch(() => 0)
-        : 0,
-       getOrgModules(orgId).catch(() => new Set<OrgModule>()),
-      user.role === "ADMIN"
-        ? prisma.user.findMany({
-            where: { orgId },
-            select: { id: true, name: true, email: true, role: true, isActive: true },
-            orderBy: [{ isActive: "desc" }, { name: "asc" }],
-            take: 300,
-          }).catch(() => [] as typeof orgUsers)
-        : [],
+       canViewProcurement
+         ? prisma.purchaseOrder.count({ where: purchaseOrderAttentionWhere }).catch(() => 0)
+         : 0,
+       user.role === "ADMIN"
+         ? prisma.user.findMany({
+             where: { orgId },
+             select: { id: true, name: true, email: true, role: true, isActive: true },
+             orderBy: [{ isActive: "desc" }, { name: "asc" }],
+             take: 300,
+           }).catch(() => [] as typeof orgUsers)
+         : [],
     ]);
   } catch {
     // All queries failed; use empty fallbacks so the layout shell still renders.

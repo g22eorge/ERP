@@ -50,9 +50,14 @@ export async function getOrgModules(orgId: string): Promise<Set<OrgModule>> {
   }
 }
 
-/** Server-side guard: redirects to /dashboard if the module is not granted. */
+/** Server-side guard: redirects to /dashboard if the module is not granted.
+ *  Admins bypass plan/module restrictions. */
 export async function requireModule(module: OrgModule): Promise<void> {
-  const { orgId } = await requireOrgSession();
+  const { orgId, user } = await requireOrgSession();
+  // Admin: allow all modules regardless of plan/grants
+  if (user.role === "ADMIN") {
+    return;
+  }
   const enabled = await getOrgModules(orgId);
   if (!enabled.has(module)) {
     redirect("/dashboard?blocked=module");
