@@ -177,51 +177,7 @@ export default async function InventoryPage({
         </div>
       </div>
 
-      {canManage && (
-        <div className="grid gap-3 lg:grid-cols-[1.35fr_0.9fr]">
-          <div className="panel-shadow overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--panel)]">
-            <div className="flex items-center justify-between gap-2 border-b border-[var(--line)] px-4 py-3">
-              <div>
-                <p className="text-[12px] font-bold uppercase tracking-[0.16em] text-[var(--ink-muted)]">Stock Exception Queue</p>
-                <p className="text-xs text-[var(--ink-muted)]">Start here before creating purchase work or doing physical counts.</p>
-              </div>
-              <Link href="/procurement" className="text-xs font-semibold text-[var(--accent)] hover:underline">Procurement</Link>
-            </div>
-            <div className="grid divide-y divide-[var(--line)] md:grid-cols-3 md:divide-x md:divide-y-0">
-              {[
-                { label: "Out of stock", value: outOfStock.length, href: "/inventory?stock=out&status=active", tone: "text-red-600", detail: outOfStock.slice(0, 2).map((p) => p.name).join(", ") || "No stockouts" },
-                { label: "Below reorder", value: lowStock.length, href: "/inventory?stock=low&status=active", tone: "text-amber-600", detail: lowStock.slice(0, 2).map((p) => p.name).join(", ") || "Reorder points healthy" },
-                { label: "Policy gaps", value: stockAccuracyRisk, href: "/inventory?status=active", tone: stockAccuracyRisk ? "text-sky-700" : "text-emerald-600", detail: `${noCostItems.length} no cost · ${noReorderItems.length} no reorder · ${overReserved.length} over-reserved` },
-              ].map((queue) => (
-                <Link key={queue.label} href={queue.href} className="block px-4 py-3 transition hover:bg-[var(--panel-strong)]/50">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--ink-muted)]">{queue.label}</p>
-                  <p className={`mt-1 text-[24px] font-black tabular-nums ${queue.tone}`}>{queue.value}</p>
-                  <p className="mt-1 truncate text-xs text-[var(--ink-muted)]">{queue.detail}</p>
-                </Link>
-              ))}
-            </div>
-          </div>
 
-          <div className="panel-shadow overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--panel)]">
-            <div className="border-b border-[var(--line)] px-4 py-3">
-              <p className="text-[12px] font-bold uppercase tracking-[0.16em] text-[var(--ink-muted)]">Operations Rail</p>
-              <p className="text-xs text-[var(--ink-muted)]">Move from count to transfer to procurement without hunting.</p>
-            </div>
-            <div className="grid grid-cols-2 gap-2 p-3">
-              {[
-                { label: `Transfers · ${openTransfers}`, href: "/inventory/transfers" },
-                { label: `Stock Counts · ${openStockCounts}`, href: "/inventory/stock-counts" },
-                { label: `Open POs · ${openPurchaseOrders}`, href: "/inventory/purchase-orders" },
-                { label: "Locations", href: "/inventory/locations" },
-              ].map((link) => (
-                <Link key={link.href} href={link.href} className="rounded-lg border border-[var(--line)] px-3 py-2 text-xs font-semibold text-[var(--ink)] transition hover:border-[var(--accent)]/50 hover:text-[var(--accent)]">
-                  {link.label}
-                </Link>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
 
       <div className="grid gap-3 lg:grid-cols-[1fr_1fr]">
         <div className="panel-shadow overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--panel)]">
