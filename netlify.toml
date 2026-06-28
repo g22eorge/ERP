@@ -3,13 +3,13 @@
   publish = ".next"
 
 [[redirects]]
-  from = "https://tiis.netlify.com/*"
-  to = "https://care.techserveict.com/:splat"
+  from = "https://care.techserveict.com/*"
+  to = "https://tiis.netlify.app/:splat"
   status = 301
   force = true
 
 [[redirects]]
-  from = "http://tiis.netlify.com/*"
-  to = "https://care.techserveict.com/:splat"
+  from = "http://care.techserveict.com/*"
+  to = "https://tiis.netlify.app/:splat"
   status = 301
   force = true
