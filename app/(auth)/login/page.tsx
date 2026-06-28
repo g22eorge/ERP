@@ -44,7 +44,7 @@ export default async function LoginPage() {
     const subtitle = (content?.subtitle as string) ?? "Access your service desk and operations modules.";
     return (
       <PageRenderer orgName={orgName} override={override}>
-        <div className="rounded-2xl border p-6" style={{ borderColor: "var(--line)", backgroundColor: "var(--panel)" }}>
+        <div className="rounded-2xl border p-4" style={{ borderColor: "var(--line)", backgroundColor: "var(--panel)" }}>
           <h2 className="text-xl font-semibold text-[var(--ink)]">{title}</h2>
           <p className="mt-1.5 text-sm text-[var(--ink-muted)]">{subtitle}</p>
           <div className="mt-6">

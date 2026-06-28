@@ -42,7 +42,7 @@ export default async function RegisterPage() {
   if (override) {
     return (
       <PageRenderer orgName={orgName} override={override}>
-        <div className=" rounded-2xl border p-6" style={{ borderColor: "var(--line)", backgroundColor: "var(--panel)" }}>
+        <div className="rounded-2xl border p-4" style={{ borderColor: "var(--line)", backgroundColor: "var(--panel)" }}>
           <h2 className="text-xl font-semibold text-[var(--ink)]">Create your account</h2>
           <p className="mt-1.5 text-sm text-[var(--ink-muted)]">Start managing your ICT business in minutes — no credit card needed.</p>
           <div className="mt-6">

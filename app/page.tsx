@@ -148,23 +148,23 @@ export function TenantPortalLanding({
       {features.length > 0 && (
         <section className="mx-auto max-w-5xl px-4 py-12">
           <h2 className="mb-8 text-center text-2xl font-semibold" style={{ color: theme.textPrimary }}>Features</h2>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {features.map((f: any, i: number) => (
-              <div key={i} className="rounded-xl border p-5" style={{ borderColor: theme.cardBorder, backgroundColor: theme.cardBg }}>
-                <h3 className="mb-2 font-semibold" style={{ color: theme.textPrimary }}>{String(f.title)}</h3>
-                <p className="text-sm" style={{ color: theme.textMuted }}>{String(f.description)}</p>
-              </div>
-            ))}
-          </div>
+           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+             {features.map((f: any, i: number) => (
+               <div key={i} className="rounded-xl border p-4" style={{ borderColor: theme.cardBorder, backgroundColor: theme.cardBg }}>
+                 <h3 className="mb-2 font-semibold" style={{ color: theme.textPrimary }}>{String(f.title)}</h3>
+                 <p className="text-sm" style={{ color: theme.textMuted }}>{String(f.description)}</p>
+               </div>
+             ))}
+           </div>
         </section>
       )}
 
       {/* Service Cards */}
-      {(showTicketForm || showComplaintForm) && (
-        <section className="mx-auto max-w-5xl px-4 pb-16">
-          <div className="grid gap-4 md:grid-cols-2">
-            {showTicketForm && (
-              <a href="#support-ticket" className="group rounded-2xl border p-6 transition-all hover:opacity-90" style={{ borderColor: theme.cardBorder, backgroundColor: theme.cardBg }}>
+        {(showTicketForm || showComplaintForm) && (
+          <section className="mx-auto max-w-5xl px-4 pb-16">
+            <div className="grid gap-4 md:grid-cols-2">
+              {showTicketForm && (
+                <a href="#support-ticket" className="group rounded-2xl border p-4 transition-all hover:opacity-90" style={{ borderColor: theme.cardBorder, backgroundColor: theme.cardBg }}>
                 <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl" style={{ backgroundColor: `${accent}1a`, color: accent }}>
                   {orgSlug === "nangs-gadgets" ? <DeviceIcon size={20} /> : orgSlug === "techserve" ? <NetworkIcon size={20} /> : <TicketIcon size={20} />}
                 </div>
@@ -184,8 +184,8 @@ export function TenantPortalLanding({
               </a>
             )}
 
-            {showComplaintForm && (
-              <Link href="/complaint" className="group rounded-2xl border p-6 transition-all hover:opacity-90" style={{ borderColor: theme.cardBorder, backgroundColor: theme.cardBg }}>
+              {showComplaintForm && (
+                <Link href="/complaint" className="group rounded-2xl border p-4 transition-all hover:opacity-90" style={{ borderColor: theme.cardBorder, backgroundColor: theme.cardBg }}>
                 <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl" style={{ backgroundColor: "rgba(239,68,68,0.1)", color: "#EF4444" }}>
                   <AlertIcon size={20} />
                 </div>
@@ -204,7 +204,7 @@ export function TenantPortalLanding({
 
       {/* About */}
       <section className="mx-auto max-w-5xl px-4 py-12">
-        <div className="rounded-2xl border p-8 text-center md:p-12" style={{ borderColor: theme.cardBorder, background: `linear-gradient(135deg, ${theme.cardBg}, transparent)` }}>
+        <div className="rounded-2xl border p-4 text-center md:p-5" style={{ borderColor: theme.cardBorder, background: `linear-gradient(135deg, ${theme.cardBg}, transparent)` }}>
           <AppLogoDark height={48} className="mx-auto mb-4 justify-center" />
           <h3 className="text-lg font-bold" style={{ color: theme.textPrimary }}>{orgName}</h3>
           <p className="mx-auto mt-2 max-w-lg text-[13px] leading-relaxed" style={{ color: theme.textMuted }}>{theme.description}</p>

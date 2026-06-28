@@ -9,6 +9,7 @@ import {
 import type { ComplaintCategory } from "@prisma/client";
 import { headers } from "next/headers";
 import { resolveTenant } from "@/lib/tenant";
+import { PublicHeader } from "@/components/layout/PublicHeader";
 
 export const dynamic = "force-dynamic";
 
@@ -151,12 +152,13 @@ export default async function FeedbackPage({
 
   return (
     <div className="min-h-screen bg-[var(--bg)] p-4">
-      <div className="mx-auto max-w-lg space-y-4 py-8">
+      <PublicHeader />
+      <main className="mx-auto max-w-lg py-8 px-4 space-y-4" style={{ color: "var(--ink)" }}>
         <div className="text-center">
           <p className="text-[12px] font-bold uppercase tracking-[0.2em] text-[var(--ink-muted)]">
             {companyName}
           </p>
-          <h1 className="mt-1 text-xl font-black text-[var(--ink)]">Submit a Complaint</h1>
+          <h1 className="mt-1 text-xl font-black">Submit a Complaint</h1>
           <p className="mt-1 text-sm text-[var(--ink-muted)]">
             Enter your repair job number to get started.
           </p>
@@ -255,7 +257,7 @@ export default async function FeedbackPage({
             We handle complaints per ISO 10002:2018.
           </p>
         </form>
-      </div>
+      </main>
     </div>
   );
 }

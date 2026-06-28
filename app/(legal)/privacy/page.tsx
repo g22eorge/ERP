@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { resolveTenant } from "@/lib/tenant";
+import { PublicHeader } from "@/components/layout/PublicHeader";
 
 export async function generateMetadata(): Promise<Metadata> {
   const headersList = await headers();
@@ -23,30 +24,19 @@ export default async function PrivacyPage() {
   const org = host ? await resolveTenant(host) : null;
   const companyName = org?.name ?? "Service Portal";
 
-  return (
-    <div className="min-h-screen bg-[#0a1628] text-white">
-      {/* Nav */}
-      <header className="border-b border-white/8 px-4 py-4 md:px-6">
-        <div className="mx-auto flex max-w-4xl items-center justify-between">
-          <Link href="/" className="flex items-center gap-2">
-            <span className="text-base font-bold tracking-tight text-white">Business</span>
-            <span className="rounded bg-[#4F8EF7]/15 px-1.5 py-0.5 text-[13px] font-bold text-[#4F8EF7]">OS</span>
-          </Link>
-          <Link href="/register" className="text-sm text-white/50 transition-colors hover:text-white">
-            Get started →
-          </Link>
-        </div>
-      </header>
+   return (
+     <div className="min-h-screen">
+       <PublicHeader />
 
-      {/* Content */}
-      <main className="mx-auto max-w-3xl px-4 py-12 md:px-6 md:py-16">
-        <div className="mb-8">
-          <p className="mb-2 text-[13px] font-bold uppercase tracking-[0.18em] text-[#4F8EF7]/70">Legal</p>
-          <h1 className="mb-2 text-3xl font-bold text-white">Data Privacy</h1>
-          <p className="text-sm text-white/40">Effective date: {EFFECTIVE_DATE}</p>
-        </div>
+       {/* Content */}
+       <main className="mx-auto max-w-3xl px-4 py-12 md:px-6 md:py-16" style={{ color: "var(--ink)" }}>
+         <div className="mb-8">
+           <p className="mb-2 text-[13px] font-bold uppercase tracking-[0.2em] text-[var(--accent)]/70">Legal</p>
+           <h1 className="mb-2 text-3xl font-bold">Data Privacy</h1>
+           <p className="text-sm text-[var(--ink-muted)]">Effective date: {EFFECTIVE_DATE}</p>
+         </div>
 
-        <div className="space-y-8 text-sm leading-relaxed text-white/65">
+         <div className="space-y-8 text-sm leading-relaxed text-[var(--ink-muted)]">
 
           <section>
             <p>
@@ -215,12 +205,12 @@ export default async function PrivacyPage() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-white/8 px-4 py-6 md:px-6">
+      <footer className="border-t px-4 py-6 md:px-6" style={{ borderColor: "var(--line)" }}>
         <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3">
-          <p className="text-[12px] text-white/25">© {new Date().getFullYear()} {companyName}</p>
+          <p className="text-[12px] text-[var(--ink-muted)]">© {new Date().getFullYear()} {companyName}</p>
           <nav className="flex gap-4">
-            <Link href="/" className="text-[12px] text-white/35 transition-colors hover:text-white">Home</Link>
-            <Link href="/terms" className="text-[12px] text-white/35 transition-colors hover:text-white">Terms of Service</Link>
+            <Link href="/" className="text-[12px] text-[var(--ink-muted)] transition-colors hover:text-[var(--ink)]">Home</Link>
+            <Link href="/terms" className="text-[12px] text-[var(--ink-muted)] transition-colors hover:text-[var(--ink)]">Terms of Service</Link>
           </nav>
         </div>
       </footer>

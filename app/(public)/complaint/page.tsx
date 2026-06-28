@@ -10,6 +10,7 @@ import type { ComplaintCategory } from "@prisma/client";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { resolveTenant } from "@/lib/tenant";
+import { PublicHeader } from "@/components/layout/PublicHeader";
 
 export const dynamic = "force-dynamic";
 
@@ -115,28 +116,28 @@ export default async function ComplaintPage({
 
     redirect(`/complaint?submitted=${encodeURIComponent(complaintNumber)}`);
   }
-
   if (submitted) {
+
     return (
-      <div className="min-h-screen bg-[#0a1628] flex items-center-center p-4">
+      <div className="min-h-screen flex items-center-center p-4">
         <div className="w-full max-w-md space-y-4">
           <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-6 text-center">
-            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full border border-emerald-500/30 bg-emerald-500/20">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-emerald-400">
+            <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full border border-emerald-500/30 bg-emerald-500/20">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-emerald-400">
                 <polyline points="20 6 9 17 4 12" />
               </svg>
             </div>
-            <p className="text-lg font-bold text-emerald-400">
+            <p className="text-base font-bold text-emerald-400">
               Complaint Received
             </p>
             <p className="mt-1 text-sm text-emerald-300">
               Reference: <span className="font-mono font-bold">{submitted}</span>
             </p>
-            <p className="mt-3 text-sm text-emerald-400/70">
+            <p className="mt-2 text-sm text-emerald-400/70">
               We will acknowledge your complaint within 24 hours and aim to resolve it within 3 business days.
             </p>
           </div>
-          <p className="text-center text-xs text-white/30">
+          <p className="text-center text-xs text-[var(--ink-muted)]">
             Please keep your reference number for follow-up.
           </p>
         </div>
@@ -145,19 +146,20 @@ export default async function ComplaintPage({
   }
 
   return (
-    <div className="min-h-screen bg-[#0a1628] p-4">
-      <div className="mx-auto max-w-lg space-y-5 py-8">
+    <div className="min-h-screen p-4">
+      <PublicHeader />
+      <main className="mx-auto max-w-lg py-8 px-4 space-y-5" style={{ color: "var(--ink)" }}>
         <div className="text-center">
           <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-xl border border-red-500/20 bg-red-500/10">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 text-red-400">
               <circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" />
             </svg>
           </div>
-          <p className="text-[12px] font-bold uppercase tracking-[0.2em] text-red-400/70">
+          <p className="text-[12px] font-bold uppercase tracking-[0.2em] text-[var(--accent)]/70">
             {companyName}
           </p>
-          <h1 className="mt-1 text-xl font-black text-white">File a Complaint</h1>
-          <p className="mt-1 text-sm text-white/40">
+          <h1 className="mt-1 text-xl font-black">File a Complaint</h1>
+          <p className="mt-1 text-sm text-[var(--ink-muted)]">
             Enter your ticket number to verify your identity. No login required.
           </p>
         </div>
@@ -169,8 +171,8 @@ export default async function ComplaintPage({
         )}
 
         <form action={submitComplaintAction} className="space-y-4">
-          <div className="rounded-2xl border border-white/8 bg-white/[0.03] p-5 space-y-3">
-            <p className="text-[12px] font-bold uppercase tracking-[0.18em] text-white/30">
+          <div className="rounded-2xl border p-5 space-y-3" style={{ borderColor: "var(--line)", backgroundColor: "var(--panel)" }}>
+            <p className="text-[12px] font-bold uppercase tracking-[0.18em] text-[var(--ink-muted)]">
               Your Ticket Reference
             </p>
             <input
@@ -189,9 +191,9 @@ export default async function ComplaintPage({
             )}
           </div>
 
-          <div className="rounded-2xl border border-white/8 bg-white/[0.03] p-5 space-y-3">
-            <p className="text-[12px] font-bold uppercase tracking-[0.18em] text-white/30">
-              Your Details
+          <div className="rounded-2xl border p-5 space-y-3" style={{ borderColor: "var(--line)", backgroundColor: "var(--panel)" }}>
+            <p className="text-[12px] font-bold uppercase tracking-[0.18em] text-[var(--ink-muted)]">
+              Your Ticket Reference
             </p>
             <input
               name="clientName"
@@ -213,16 +215,17 @@ export default async function ComplaintPage({
               placeholder="Email (optional)"
               className="w-full rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2.5 text-sm text-white outline-none placeholder:text-white/20 focus:border-[#4F8EF7]/40"
             />
-          </div>
+           </div>
 
-          <div className="rounded-2xl border border-white/8 bg-white/[0.03] p-5 space-y-3">
-            <p className="text-[12px] font-bold uppercase tracking-[0.18em] text-white/30">
+           <div className="rounded-2xl border p-5 space-y-3" style={{ borderColor: "var(--line)", backgroundColor: "var(--panel)" }}>
+            <p className="text-[12px] font-bold uppercase tracking-[0.18em] text-[var(--ink-muted)]">
               Complaint Details
             </p>
             <select
               name="category"
               defaultValue="OTHER"
-              className="w-full rounded-lg border border-white/10 bg-[#0f1f3a] px-3 py-2.5 text-sm text-white outline-none focus:border-[#4F8EF7]/40"
+              className="w-full rounded-lg border px-3 py-2.5 text-sm outline-none focus:border-[var(--accent)]/50"
+              style={{ borderColor: "var(--line)", backgroundColor: "var(--panel-strong)" }}
             >
               {CATEGORIES.map((c) => (
                 <option key={c} value={c}>
@@ -256,7 +259,7 @@ export default async function ComplaintPage({
             You will receive a reference number. We handle complaints per ISO 10002:2018.
           </p>
         </form>
-      </div>
+      </main>
     </div>
   );
 }
