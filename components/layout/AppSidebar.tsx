@@ -7,39 +7,47 @@ import { usePathname } from "next/navigation";
 type NavItem = {
   href: string;
   label: string;
-  icon: "home" | "ticket" | "client" | "subscription" | "quote" | "invoice" | "receipt" | "reports" | "settings" | "key";
-  roles: "all" | readonly Role[];
-  module?: OrgModule;
-};
+  icon: "home" | "ticket" | "client" | "subscription" | "quote" | "invoice" | "receipt" | "reports" | "settings" | "key" | "inventory" | "complaints" | "field" | "pos" | "sales" | "targets" | "ai" | "purchase-orders";
+   roles: "all" | readonly Role[];
+   module?: OrgModule;
+   };
 
-const NAV: readonly NavItem[] = [
-  { href: "/dashboard", label: "Dashboard", icon: "home", roles: "all" },
-  { href: "/tickets", label: "Tickets", icon: "ticket", roles: "all", module: OrgModule.JOBS },
-  { href: "/clients", label: "Clients", icon: "client", roles: "all" },
-  { href: "/subscriptions", label: "Subscriptions", icon: "subscription", roles: "all", module: OrgModule.SUBSCRIPTIONS },
-  { href: "/documents/quotations", label: "Quotations", icon: "quote", roles: "all", module: OrgModule.INVOICING },
-  { href: "/documents/invoices", label: "Invoices", icon: "invoice", roles: "all", module: OrgModule.INVOICING },
-  { href: "/documents/receipts", label: "Receipts", icon: "receipt", roles: "all", module: OrgModule.INVOICING },
-  { href: "/reports-dashboard", label: "Reports", icon: "reports", roles: [Role.ADMIN, Role.MANAGER, Role.OPS, Role.FINANCE], module: OrgModule.REPORTS },
-  { href: "/settings", label: "Settings", icon: "settings", roles: "all" },
-];
+   const NAV: readonly NavItem[] = [
+     { href: "/dashboard", label: "Dashboard", icon: "home", roles: "all" },
+     { href: "/tickets", label: "Tickets", icon: "ticket", roles: "all", module: OrgModule.JOBS },
+     { href: "/clients", label: "Clients", icon: "client", roles: "all" },
+     { href: "/subscriptions", label: "Subscriptions", icon: "subscription", roles: "all", module: OrgModule.SUBSCRIPTIONS },
+     { href: "/documents/quotations", label: "Quotations", icon: "quote", roles: "all", module: OrgModule.INVOICING },
+     { href: "/documents/invoices", label: "Invoices", icon: "invoice", roles: "all", module: OrgModule.INVOICING },
+     { href: "/documents/receipts", label: "Receipts", icon: "receipt", roles: "all", module: OrgModule.INVOICING },
+     { href: "/reports-dashboard", label: "Reports", icon: "reports", roles: [Role.ADMIN, Role.MANAGER, Role.OPS, Role.FINANCE], module: OrgModule.REPORTS },
+     { href: "/settings", label: "Settings", icon: "settings", roles: "all" },
+     { href: "/inventory", label: "Inventory", icon: "inventory", roles: ["ADMIN","OPS","TECHNICIAN_INTERNAL","MANAGER"], module: OrgModule.INVENTORY },
+     { href: "/inventory/purchase-orders", label: "Purchase Orders", icon: "purchase-orders", roles: ["ADMIN","MANAGER","TECH_MANAGER","OPS"], module: OrgModule.PURCHASE_ORDERS },
+     { href: "/complaints", label: "Complaints", icon: "complaints", roles: ["ADMIN","MANAGER","TECH_MANAGER","OPS"], module: OrgModule.COMPLAINTS },
+     { href: "/field", label: "Field Visits", icon: "field", roles: "all", module: OrgModule.FIELD },
+     { href: "/pos", label: "Point of Sale", icon: "pos", roles: ["ADMIN","OPS","FRONT_DESK","MANAGER"], module: OrgModule.POS },
+     { href: "/sales", label: "Sales & Leads", icon: "sales", roles: "all", module: OrgModule.SALES },
+     { href: "/targets", label: "Targets", icon: "targets", roles: ["ADMIN","MANAGER","OPS"], module: OrgModule.TARGETS },
+     { href: "/ai-insights", label: "AI Insights", icon: "ai", roles: ["ADMIN","MANAGER","OPS","FINANCE"], module: OrgModule.REPORTS },
+   ];
 
 const ROLE_ORDER: Partial<Record<Role, readonly string[]>> = {
-  ADMIN: ["/dashboard", "/tickets", "/clients", "/subscriptions", "/documents/quotations", "/documents/invoices", "/documents/receipts", "/reports-dashboard", "/settings"],
-  MANAGER: ["/dashboard", "/tickets", "/clients", "/subscriptions", "/documents/quotations", "/documents/invoices", "/documents/receipts", "/reports-dashboard", "/settings"],
-  OPS: ["/dashboard", "/tickets", "/clients", "/subscriptions", "/documents/quotations", "/documents/invoices", "/documents/receipts", "/reports-dashboard", "/settings"],
-  FINANCE: ["/dashboard", "/tickets", "/clients", "/subscriptions", "/documents/quotations", "/documents/invoices", "/documents/receipts", "/reports-dashboard", "/settings"],
-  SALES: ["/dashboard", "/tickets", "/clients", "/subscriptions", "/documents/quotations", "/documents/receipts", "/settings"],
-  FRONT_DESK: ["/dashboard", "/tickets", "/clients", "/subscriptions", "/documents/quotations", "/documents/receipts", "/settings"],
-  TECHNICIAN_INTERNAL: ["/dashboard", "/tickets", "/clients", "/subscriptions", "/documents/quotations", "/documents/invoices", "/settings"],
-  TECHNICIAN_EXTERNAL: ["/dashboard", "/tickets", "/documents/quotations", "/settings"],
-  TECH_MANAGER: ["/dashboard", "/tickets", "/clients", "/subscriptions", "/documents/quotations", "/documents/invoices", "/settings"],
-  INTAKE: ["/dashboard", "/tickets", "/clients", "/subscriptions", "/settings"],
-  SALES_MANAGER: ["/dashboard", "/tickets", "/clients", "/subscriptions", "/documents/quotations", "/documents/invoices", "/documents/receipts", "/settings"],
-  SALES_CORPORATE: ["/dashboard", "/tickets", "/clients", "/subscriptions", "/documents/quotations", "/documents/invoices", "/settings"],
-  SALES_RETAIL: ["/dashboard", "/tickets", "/clients", "/subscriptions", "/documents/quotations", "/documents/receipts", "/settings"],
-  SALES_POS: ["/dashboard", "/tickets", "/settings"],
-  TECH_FIELD: ["/dashboard", "/tickets", "/settings"],
+  ADMIN: ["/dashboard", "/tickets", "/clients", "/subscriptions", "/documents/quotations", "/documents/invoices", "/documents/receipts", "/reports-dashboard", "/inventory", "/inventory/purchase-orders", "/complaints", "/field", "/pos", "/sales", "/targets", "/ai-insights", "/settings"],
+  MANAGER: ["/dashboard", "/tickets", "/clients", "/subscriptions", "/documents/quotations", "/documents/invoices", "/documents/receipts", "/reports-dashboard", "/inventory", "/inventory/purchase-orders", "/complaints", "/field", "/pos", "/sales", "/targets", "/ai-insights", "/settings"],
+  OPS: ["/dashboard", "/tickets", "/clients", "/subscriptions", "/documents/quotations", "/documents/invoices", "/documents/receipts", "/reports-dashboard", "/inventory", "/inventory/purchase-orders", "/complaints", "/field", "/pos", "/sales", "/targets", "/ai-insights", "/settings"],
+  FINANCE: ["/dashboard", "/tickets", "/clients", "/subscriptions", "/documents/quotations", "/documents/invoices", "/documents/receipts", "/reports-dashboard", "/inventory", "/inventory/purchase-orders", "/complaints", "/field", "/pos", "/sales", "/targets", "/ai-insights", "/settings"],
+  SALES: ["/dashboard", "/tickets", "/clients", "/subscriptions", "/documents/quotations", "/documents/receipts", "/inventory", "/inventory/purchase-orders", "/complaints", "/field", "/pos", "/sales", "/targets", "/ai-insights", "/settings"],
+  FRONT_DESK: ["/dashboard", "/tickets", "/clients", "/subscriptions", "/documents/quotations", "/documents/receipts", "/inventory", "/inventory/purchase-orders", "/complaints", "/field", "/pos", "/sales", "/targets", "/ai-insights", "/settings"],
+  TECHNICIAN_INTERNAL: ["/dashboard", "/tickets", "/clients", "/subscriptions", "/documents/quotations", "/documents/invoices", "/inventory", "/inventory/purchase-orders", "/complaints", "/field", "/pos", "/sales", "/targets", "/ai-insights", "/settings"],
+  TECHNICIAN_EXTERNAL: ["/dashboard", "/tickets", "/documents/quotations", "/inventory", "/inventory/purchase-orders", "/complaints", "/field", "/pos", "/sales", "/targets", "/ai-insights", "/settings"],
+  TECH_MANAGER: ["/dashboard", "/tickets", "/clients", "/subscriptions", "/documents/quotations", "/documents/invoices", "/inventory", "/inventory/purchase-orders", "/complaints", "/field", "/pos", "/sales", "/targets", "/ai-insights", "/settings"],
+  INTAKE: ["/dashboard", "/tickets", "/clients", "/subscriptions", "/inventory", "/inventory/purchase-orders", "/complaints", "/field", "/pos", "/sales", "/targets", "/ai-insights", "/settings"],
+  SALES_MANAGER: ["/dashboard", "/tickets", "/clients", "/subscriptions", "/documents/quotations", "/documents/invoices", "/documents/receipts", "/inventory", "/inventory/purchase-orders", "/complaints", "/field", "/pos", "/sales", "/targets", "/ai-insights", "/settings"],
+  SALES_CORPORATE: ["/dashboard", "/tickets", "/clients", "/subscriptions", "/documents/quotations", "/documents/invoices", "/inventory", "/inventory/purchase-orders", "/complaints", "/field", "/pos", "/sales", "/targets", "/ai-insights", "/settings"],
+  SALES_RETAIL: ["/dashboard", "/tickets", "/clients", "/subscriptions", "/documents/quotations", "/documents/receipts", "/inventory", "/inventory/purchase-orders", "/complaints", "/field", "/pos", "/sales", "/targets", "/ai-insights", "/settings"],
+  SALES_POS: ["/dashboard", "/tickets", "/inventory", "/inventory/purchase-orders", "/complaints", "/field", "/pos", "/sales", "/targets", "/ai-insights", "/settings"],
+  TECH_FIELD: ["/dashboard", "/tickets", "/inventory", "/inventory/purchase-orders", "/complaints", "/field", "/pos", "/sales", "/targets", "/ai-insights", "/settings"],
 };
 
 const VISIBILITY: Partial<Record<Role, readonly string[]>> = {
@@ -187,6 +195,67 @@ function NavIcon({ icon }: { icon: NavItem["icon"] }) {
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden>
           <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.09a2 2 0 0 1-1-1.74v-.47a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
           <circle cx="12" cy="12" r="3" />
+        </svg>
+      );
+    case "inventory":
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden>
+          <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+          <path d="M3.27 6.96 12 12.01l8.73-5.05" />
+          <path d="M12 22.08V12" />
+        </svg>
+      );
+    case "complaints":
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden>
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+          <path d="M12 9v4" />
+          <path d="M12 17h.01" />
+        </svg>
+      );
+    case "field":
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden>
+          <path d="M12 22s-8-4.5-8-11.8A8 8 0 0 1 12 2a8 8 0 0 1 8 8.2c0 7.3-8 11.8-8 11.8z" />
+          <path d="M12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" />
+        </svg>
+      );
+    case "pos":
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden>
+          <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+          <path d="M3 6h18" />
+          <path d="M16 10a4 4 0 0 1-8 0" />
+        </svg>
+      );
+    case "sales":
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden>
+          <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+        </svg>
+      );
+    case "targets":
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden>
+          <circle cx="12" cy="12" r="9" />
+          <circle cx="12" cy="12" r="5" />
+          <circle cx="12" cy="12" r="2" />
+        </svg>
+      );
+    case "purchase-orders":
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden>
+          <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+          <path d="M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v0a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v0z" />
+          <path d="M3 12a9 9 0 0 1 15-6.5" />
+          <path d="M3 12a9 9 0 0 0 15 6.5" />
+        </svg>
+      );
+    case "ai":
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden>
+          <path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 0 2h-1v1a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-1H1a1 1 0 0 1 0-2h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2z" />
+          <path d="M8 12h.01M16 12h.01" />
         </svg>
       );
     default:
