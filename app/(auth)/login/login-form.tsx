@@ -4,7 +4,11 @@ import Link from "next/link";
 import { FormEvent, useRef, useState } from "react";
 import { toast } from "sonner";
 
-export function LoginForm() {
+type Props = {
+  accentColor?: string;
+};
+
+export function LoginForm({ accentColor = "#4F8EF7" }: Props) {
   const formRef = useRef<HTMLFormElement | null>(null);
   const [isPending, setIsPending] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -38,11 +42,57 @@ export function LoginForm() {
     }
   };
 
+  const inputStyle: React.CSSProperties = {
+    width: "100%",
+    borderRadius: "12px",
+    border: `1px solid rgba(255,255,255,0.1)`,
+    background: "rgba(255,255,255,0.05)",
+    padding: "12px 16px",
+    fontSize: "14px",
+    color: "white",
+    outline: "none",
+    transition: "border-color 0.2s, background 0.2s",
+    boxSizing: "border-box" as React.CSSProperties["boxSizing"],
+  };
+
+  const inputFocusStyle: React.CSSProperties = {
+    ...inputStyle,
+    borderColor: `${accentColor}80`,
+    background: "rgba(255,255,255,0.08)",
+    boxShadow: `0 0 0 3px ${accentColor}26`,
+  };
+
+  const btnStyle: React.CSSProperties = {
+    width: "100%",
+    borderRadius: "12px",
+    padding: "12px",
+    fontSize: "14px",
+    fontWeight: 600,
+    color: "#000",
+    background: accentColor,
+    border: "none",
+    cursor: "pointer",
+    transition: "opacity 0.2s",
+    marginTop: "8px",
+  };
+
+  const linkStyle: React.CSSProperties = {
+    color: `${accentColor}b4`,
+    transition: "opacity 0.2s",
+  };
+
   return (
-    <form ref={formRef} onSubmit={onSubmit} className="space-y-4">
+    <form
+      ref={formRef}
+      onSubmit={onSubmit}
+      style={{ display: "flex", flexDirection: "column", gap: "16px" }}
+    >
       {/* Email */}
-      <div className="space-y-1.5">
-        <label className="text-xs font-medium uppercase tracking-[0.12em] text-white/40" htmlFor="email">
+      <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+        <label
+          htmlFor="email"
+          style={{ fontSize: "12px", fontWeight: 500, textTransform: "uppercase", letterSpacing: "0.12em", color: "rgba(255,255,255,0.4)" }}
+        >
           Email
         </label>
         <input
@@ -52,16 +102,21 @@ export function LoginForm() {
           required
           autoComplete="email"
           placeholder="you@example.com"
-          className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/20 focus:border-[#4F8EF7]/50 focus:bg-white/8 focus:ring-2 focus:ring-[#4F8EF7]/15"
+          style={inputStyle}
+          onFocus={(e) => Object.assign(e.target.style, inputFocusStyle)}
+          onBlur={(e) => Object.assign(e.target.style, inputStyle)}
         />
       </div>
 
       {/* Password */}
-      <div className="space-y-1.5">
-        <label className="text-xs font-medium uppercase tracking-[0.12em] text-white/40" htmlFor="password">
+      <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+        <label
+          htmlFor="password"
+          style={{ fontSize: "12px", fontWeight: 500, textTransform: "uppercase", letterSpacing: "0.12em", color: "rgba(255,255,255,0.4)" }}
+        >
           Password
         </label>
-        <div className="relative">
+        <div style={{ position: "relative" }}>
           <input
             id="password"
             name="password"
@@ -69,12 +124,25 @@ export function LoginForm() {
             required
             autoComplete="current-password"
             placeholder="••••••••"
-            className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 pr-20 text-sm text-white outline-none transition placeholder:text-white/20 focus:border-[#4F8EF7]/50 focus:bg-white/8 focus:ring-2 focus:ring-[#4F8EF7]/15"
+            style={{ ...inputStyle, paddingRight: "80px" }}
+            onFocus={(e) => Object.assign(e.target.style, { ...inputFocusStyle, paddingRight: "80px" })}
+            onBlur={(e) => Object.assign(e.target.style, { ...inputStyle, paddingRight: "80px" })}
           />
           <button
             type="button"
             onClick={() => setShowPassword((v) => !v)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1 text-xs font-medium text-white/30 transition hover:text-white/60"
+            style={{
+              position: "absolute",
+              right: "12px",
+              top: "50%",
+              transform: "translateY(-50%)",
+              background: "none",
+              border: "none",
+              color: "rgba(255,255,255,0.3)",
+              fontSize: "12px",
+              cursor: "pointer",
+              padding: "4px 8px",
+            }}
           >
             {showPassword ? "Hide" : "Show"}
           </button>
@@ -82,12 +150,12 @@ export function LoginForm() {
       </div>
 
       {/* Remember / Forgot */}
-      <div className="flex items-center justify-between">
-        <label className="flex cursor-pointer items-center gap-2 text-xs text-white/40 hover:text-white/60 transition">
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+        <label style={{ display: "flex", alignItems: "center", gap: "8px", cursor: "pointer", color: "rgba(255,255,255,0.4)", fontSize: "12px" }}>
           <input
             type="checkbox"
             name="rememberMe"
-            className="h-3.5 w-3.5 rounded border border-white/20 bg-white/5 accent-[#4F8EF7]"
+            style={{ accentColor }}
           />
           Remember me
         </label>
@@ -104,7 +172,7 @@ export function LoginForm() {
               alert("Please contact your administrator to reset your password.");
             }
           }}
-          className="text-xs text-[#4F8EF7]/60 transition hover:text-[#4F8EF7]"
+          style={{ background: "none", border: "none", cursor: "pointer", fontSize: "12px", color: linkStyle.color }}
         >
           Forgot password?
         </button>
@@ -114,14 +182,14 @@ export function LoginForm() {
       <button
         disabled={isPending}
         type="submit"
-        className="mt-2 w-full rounded-xl bg-[#4F8EF7] py-3 text-sm font-semibold text-black transition hover:bg-[#2563EB] disabled:opacity-50"
+        style={{ ...btnStyle, opacity: isPending ? 0.5 : 1 }}
       >
         {isPending ? "Signing in…" : "Sign in"}
       </button>
 
-      <p className="text-center text-xs text-white/30">
+      <p style={{ textAlign: "center", fontSize: "12px", color: "rgba(255,255,255,0.3)", margin: 0 }}>
         New here?{" "}
-        <Link href="/register" className="text-[#4F8EF7]/70 transition hover:text-[#4F8EF7]">
+        <Link href="/register" style={{ ...linkStyle, textDecoration: "none" }}>
           Create a free account
         </Link>
       </p>

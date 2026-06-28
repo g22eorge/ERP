@@ -1,22 +1,18 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-
+import { headers } from "next/headers";
+import { resolveTenant } from "@/lib/tenant";
 import { ImageResponse } from "next/og";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-function loadLogo(): string | null {
-  try {
-    const buf = readFileSync(join(process.cwd(), "public", "tiis-logo.png"));
-    return `data:image/png;base64,${buf.toString("base64")}`;
-  } catch {
-    return null;
-  }
-}
+export default async function TwitterImage() {
+  const headersList = await headers();
+  const host = headersList.get("host");
+  const org = host ? await resolveTenant(host) : null;
+   const companyName = org?.name ?? "Service Portal";
+  const primaryColor = org?.primaryColor ?? "#4F8EF7";
 
-export default function TwitterImage() {
-  const logoSrc = loadLogo();
+  const logoSrc = org?.logoUrl && (org.logoUrl.startsWith("http") || org.logoUrl.startsWith("data:")) ? org.logoUrl : null;
 
   return new ImageResponse(
     (
@@ -86,13 +82,30 @@ export default function TwitterImage() {
                 >
                   <img src={logoSrc} width={72} height={72} style={{ objectFit: "contain" }} alt="" />
                 </div>
-              ) : null}
+              ) : (
+                <div
+                  style={{
+                    width: 72,
+                    height: 72,
+                    borderRadius: 999,
+                    background: primaryColor,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    fontSize: 32,
+                    fontWeight: 700,
+                    color: "#fff",
+                  }}
+                >
+                  {companyName.charAt(0).toUpperCase()}
+                </div>
+              )}
               <div style={{ display: "flex", flexDirection: "column" }}>
                 <div style={{ color: "rgba(255,255,255,0.86)", fontSize: 14, letterSpacing: 4, fontWeight: 700 }}>
-                  TECHSERVE ICT
+                  {companyName.toUpperCase()}
                 </div>
-                <div style={{ color: "rgba(79,142,247,0.92)", fontSize: 12, letterSpacing: 3, fontWeight: 700 }}>
-                  SERVICE OPERATIONS PLATFORM
+                <div style={{ color: primaryColor, fontSize: 12, letterSpacing: 3, fontWeight: 700 }}>
+                  BUSINESS OPERATIONS PLATFORM
                 </div>
               </div>
             </div>
@@ -120,7 +133,7 @@ export default function TwitterImage() {
                 background: "rgba(0,0,0,0.35)",
               }}
             >
-              Techserve ICT Solutions
+              {companyName}
             </div>
           </div>
         </div>

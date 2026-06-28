@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { can } from "@/lib/permissions";
-import type { Role } from "@prisma/client";
+import type { OrgModule, Role } from "@prisma/client";
 
 type NavItem = {
   href: string;
@@ -93,9 +93,9 @@ const ITEMS = {
 } satisfies Record<string, NavItem>;
 
 /* ───────────────────────── module guard ──────────────────────────────── */
-const hrefModule: Record<string, string> = {
+const hrefModule: Record<string, OrgModule | undefined> = {
   "/tickets": "JOBS", "/jobs": "JOBS", "/intake": "JOBS", "/technicians": "JOBS",
-  "/clients": "JOBS", "/subscriptions": "SUBSCRIPTIONS", "/payout-followups": "JOBS",
+  "/subscriptions": "SUBSCRIPTIONS", "/payout-followups": "JOBS",
   "/finance": "INVOICING",
   "/complaints": "COMPLAINTS", "/field": "FIELD",
   "/inventory": "INVENTORY", "/pos": "POS",
@@ -108,18 +108,18 @@ const hrefModule: Record<string, string> = {
 };
 
 /* ─────────────────── role-based nav config ─────────────────────────── */
-function getPrimaryItems(role: Role, permissions: string[], mods?: Set<string>): NavItem[] {
+function getPrimaryItems(role: Role, permissions: string[], mods?: Set<OrgModule>): NavItem[] {
   const perm = { role, permissions };
-  const ok   = (href: string) => !mods || !hrefModule[href] || mods.has(hrefModule[href]);
+  const ok   = (href: string) => !mods || !hrefModule[href] || mods.has(hrefModule[href] as OrgModule);
   if (role === "TECHNICIAN_EXTERNAL" || !can.viewIntake(perm)) {
     return [ITEMS.dashboard, ITEMS.tickets, ITEMS.clients].filter((i) => ok(i.href));
   }
   return [ITEMS.dashboard, ITEMS.tickets, ITEMS.clients, ITEMS.subscriptions].filter((i) => ok(i.href));
 }
 
-function getMoreGroups(role: Role, permissions: string[], mods?: Set<string>): NavGroup[] {
+function getMoreGroups(role: Role, permissions: string[], mods?: Set<OrgModule>): NavGroup[] {
   const perm = { role, permissions };
-  const modOk = (href: string) => !mods || !hrefModule[href] || mods.has(hrefModule[href]);
+  const modOk = (href: string) => !mods || !hrefModule[href] || mods.has(hrefModule[href] as OrgModule);
 
   // Roles for which "board" is already a PRIMARY nav item — don't duplicate in More.
   const boardInPrimary = role === "TECHNICIAN_EXTERNAL" || !can.viewIntake(perm);
@@ -177,7 +177,7 @@ export function BottomNav({
 }: {
   role: Role;
   permissions: string[];
-  enabledModules?: Set<string>;
+  enabledModules?: Set<OrgModule>;
   badges?: {
     receivedJobs?: number;
     inventory?: number;

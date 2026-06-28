@@ -1,16 +1,28 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import Link from "next/link";
+import { resolveTenant } from "@/lib/tenant";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy — Techserve ICT Solutions",
-  description: "How Techserve ICT Solutions collects, uses, and protects your personal data.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const headersList = await headers();
+  const host = headersList.get("host");
+  const org = host ? await resolveTenant(host) : null;
+  const companyName = org?.name ?? "Service Portal";
+  return {
+    title: `Privacy Policy — ${companyName}`,
+    description: `How ${companyName} collects, uses, and protects your personal data.`,
+  };
+}
 
 const EFFECTIVE_DATE = "1 May 2025";
-const COMPANY = "Techserve ICT Solutions";
 const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL || "support@example.com";
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  const headersList = await headers();
+  const host = headersList.get("host");
+  const org = host ? await resolveTenant(host) : null;
+  const companyName = org?.name ?? "Service Portal";
+
   return (
     <div className="min-h-screen bg-[#0a1628] text-white">
       {/* Nav */}
@@ -38,7 +50,7 @@ export default function PrivacyPage() {
 
           <section>
             <p>
-              {COMPANY} (&ldquo;we&rdquo;, &ldquo;us&rdquo;, &ldquo;our&rdquo;) operates the Techserve ICT Solutions platform.
+              {companyName} (&ldquo;we&rdquo;, &ldquo;us&rdquo;, &ldquo;our&rdquo;) operates the {companyName} platform.
               This Privacy Policy explains what information we collect, how we use it, and your rights regarding it.
               By using the Platform you agree to the practices described here.
             </p>
@@ -205,7 +217,7 @@ export default function PrivacyPage() {
       {/* Footer */}
       <footer className="border-t border-white/8 px-4 py-6 md:px-6">
         <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3">
-          <p className="text-[12px] text-white/25">© {new Date().getFullYear()} {COMPANY}</p>
+          <p className="text-[12px] text-white/25">© {new Date().getFullYear()} {companyName}</p>
           <nav className="flex gap-4">
             <Link href="/" className="text-[12px] text-white/35 transition-colors hover:text-white">Home</Link>
             <Link href="/terms" className="text-[12px] text-white/35 transition-colors hover:text-white">Terms of Service</Link>

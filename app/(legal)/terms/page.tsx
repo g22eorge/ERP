@@ -1,16 +1,28 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import Link from "next/link";
+import { resolveTenant } from "@/lib/tenant";
 
-export const metadata: Metadata = {
-  title: "Terms of Service — Techserve ICT Solutions",
-  description: "Terms and conditions governing use of the Techserve ICT Solutions platform.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const headersList = await headers();
+  const host = headersList.get("host");
+  const org = host ? await resolveTenant(host) : null;
+  const companyName = org?.name ?? "Service Portal";
+  return {
+    title: `Terms of Service — ${companyName}`,
+    description: `Terms and conditions governing use of the ${companyName} platform.`,
+  };
+}
 
 const EFFECTIVE_DATE = "1 May 2025";
-const COMPANY = "Techserve ICT Solutions";
 const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL || "support@example.com";
 
-export default function TermsPage() {
+export default async function TermsPage() {
+  const headersList = await headers();
+  const host = headersList.get("host");
+  const org = host ? await resolveTenant(host) : null;
+  const companyName = org?.name ?? "Service Portal";
+
   return (
     <div className="min-h-screen bg-[#0a1628] text-white">
       {/* Nav */}
@@ -38,8 +50,8 @@ export default function TermsPage() {
 
           <section>
             <p>
-              These Terms of Service (&ldquo;Terms&rdquo;) govern your access to and use of the Techserve ICT Solutions platform
-              (&ldquo;Platform&rdquo;) operated by {COMPANY} (&ldquo;we&rdquo;, &ldquo;us&rdquo;, or &ldquo;our&rdquo;).
+              These Terms of Service (&ldquo;Terms&rdquo;) govern your access to and use of the {companyName} platform
+              (&ldquo;Platform&rdquo;) operated by {companyName} (&ldquo;we&rdquo;, &ldquo;us&rdquo;, or &ldquo;our&rdquo;).
               By creating a workspace or using the Platform you agree to be bound by these Terms.
               If you do not agree, do not use the Platform.
             </p>
@@ -130,7 +142,7 @@ export default function TermsPage() {
           <section>
             <h2 className="mb-3 text-base font-bold text-white">7. Limitation of Liability</h2>
             <p className="mb-3">
-              To the maximum extent permitted by applicable law, {COMPANY} shall not be liable for any indirect,
+              To the maximum extent permitted by applicable law, {companyName} shall not be liable for any indirect,
               incidental, special, consequential, or punitive damages, including loss of profits, data, or goodwill,
               arising from your use of or inability to use the Platform.
             </p>
@@ -184,7 +196,7 @@ export default function TermsPage() {
       {/* Footer */}
       <footer className="border-t border-white/8 px-4 py-6 md:px-6">
         <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3">
-          <p className="text-[12px] text-white/25">© {new Date().getFullYear()} {COMPANY}</p>
+          <p className="text-[12px] text-white/25">© {new Date().getFullYear()} {companyName}</p>
           <nav className="flex gap-4">
             <Link href="/" className="text-[12px] text-white/35 transition-colors hover:text-white">Home</Link>
             <Link href="/privacy" className="text-[12px] text-white/35 transition-colors hover:text-white">Privacy Policy</Link>

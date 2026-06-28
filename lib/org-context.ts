@@ -64,6 +64,15 @@ async function buildOrgSession(
         trialEndsAt: true,
         planRenewsAt: true,
         planCancelledAt: true,
+        // Extended fields for UI
+        name: true,
+        slug: true,
+        domain: true,
+        logoUrl: true,
+        primaryColor: true,
+        homepageUrl: true,
+        licenseKey: true,
+        licenseExpires: true,
       },
     })
     .catch(() => null);
@@ -89,6 +98,14 @@ async function buildOrgSession(
       trialEndsAt: orgRow?.trialEndsAt ?? null,
       planRenewsAt: orgRow?.planRenewsAt ?? null,
       planCancelledAt: orgRow?.planCancelledAt ?? null,
+      name: orgRow?.name,
+      slug: orgRow?.slug,
+      domain: orgRow?.domain,
+      logoUrl: orgRow?.logoUrl,
+      primaryColor: orgRow?.primaryColor,
+      homepageUrl: orgRow?.homepageUrl,
+      licenseKey: orgRow?.licenseKey,
+      licenseExpires: orgRow?.licenseExpires,
       access,
     },
   };

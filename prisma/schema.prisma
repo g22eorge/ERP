@@ -178,6 +178,14 @@ model Organization {
   baseCurrency        String @default("UGX")
   supportedCurrencies String @default("UGX") // comma-separated ISO currency codes
 
+   // White-label
+   homepageUrl   String?
+   licenseKey    String?
+   licenseExpires DateTime?
+   contactPhone    String?
+   contactEmail    String?
+   contactWhatsApp String?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -230,11 +238,25 @@ model Organization {
   bankAccounts           BankAccount[]
   bankTransactions       BankTransaction[]
   campaigns              Campaign[]
-  whatsAppConfig         OrgWhatsAppConfig?
-  surveys                Survey[]
+   whatsAppConfig         OrgWhatsAppConfig?
+   surveys                Survey[]
+   pageOverrides          PageOverride[]
 
-  @@index([slug])
-  @@index([isActive])
+   @@index([slug])
+   @@index([isActive])
+ }
+
+model PageOverride {
+  id        String   @id @default(cuid())
+  orgId     String
+  org       Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  pageKey   String   // "home", "login", "register", "dashboard"
+  layout    String?  // "default", "minimal", "custom" — optional preset
+  content   Json?    // flexible structured content per page
+  updatedAt DateTime @updatedAt
+
+  @@unique([orgId, pageKey])
+  @@index([orgId])
 }
 
 model OrgWhatsAppConfig {

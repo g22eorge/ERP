@@ -126,7 +126,7 @@ export function Header({
               <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--accent)] text-[12px] font-black text-black">
                 TI
               </span>
-              <span className="text-sm font-bold text-[var(--ink)]">Techserve ICT Solutions</span>
+               <span className="text-sm font-bold text-[var(--ink)]">{orgName ?? "Service Desk"}</span>
             </Link>
           )}
 

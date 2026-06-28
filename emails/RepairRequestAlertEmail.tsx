@@ -2,7 +2,7 @@ import * as React from "react";
 
 import { Button, Section, Text } from "@react-email/components";
 
-import { EmailLayout } from "@/emails/_components/EmailLayout";
+import { EmailLayout, type EmailBranding } from "@/emails/_components/EmailLayout";
 
 function label(value: string | null | undefined) {
   return value && value.trim() ? value.trim() : "-";
@@ -20,13 +20,16 @@ export type RepairRequestAlertEmailProps = {
   problemDescription: string;
   handoverMethod: string;
   intakeUrl?: string | null;
+  branding?: EmailBranding;
 };
 
 export function RepairRequestAlertEmail(props: RepairRequestAlertEmailProps) {
+  const accent = props.branding?.primaryColor?.trim() || "#4F8EF7";
   return (
     <EmailLayout
       preview={`New repair request ${props.requestNumber}`}
       title={`New Repair Request ${props.requestNumber}`}
+      branding={props.branding}
     >
       <Text style={p}>
         A new repair request has been submitted.
@@ -64,7 +67,7 @@ export function RepairRequestAlertEmail(props: RepairRequestAlertEmailProps) {
 
       {props.intakeUrl ? (
         <Section style={{ paddingTop: 12 }}>
-          <Button href={props.intakeUrl} style={button}>
+          <Button href={props.intakeUrl} style={{ ...button, backgroundColor: accent }}>
             Open Intake
           </Button>
         </Section>

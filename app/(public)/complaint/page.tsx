@@ -8,6 +8,8 @@ import {
 } from "@/lib/complaints";
 import type { ComplaintCategory } from "@prisma/client";
 import type { Metadata } from "next";
+import { headers } from "next/headers";
+import { resolveTenant } from "@/lib/tenant";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +29,12 @@ export default async function ComplaintPage({
   const ref = typeof params.ref === "string" ? params.ref.trim().toUpperCase() : "";
   const submitted = typeof params.submitted === "string" ? params.submitted : "";
   const error = typeof params.error === "string" ? params.error : "";
+
+  // Resolve tenant for branding
+  const headersList = await headers();
+  const host = headersList.get("host");
+  const org = host ? await resolveTenant(host) : null;
+   const companyName = org?.name ?? "Service Portal";
 
   let ticketInfo: {
     id: string;
@@ -110,7 +118,7 @@ export default async function ComplaintPage({
 
   if (submitted) {
     return (
-      <div className="min-h-screen bg-[#0a1628] flex items-center justify-center p-4">
+      <div className="min-h-screen bg-[#0a1628] flex items-center-center p-4">
         <div className="w-full max-w-md space-y-4">
           <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-6 text-center">
             <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full border border-emerald-500/30 bg-emerald-500/20">
@@ -146,7 +154,7 @@ export default async function ComplaintPage({
             </svg>
           </div>
           <p className="text-[12px] font-bold uppercase tracking-[0.2em] text-red-400/70">
-            Techserve ICT Solutions
+            {companyName}
           </p>
           <h1 className="mt-1 text-xl font-black text-white">File a Complaint</h1>
           <p className="mt-1 text-sm text-white/40">

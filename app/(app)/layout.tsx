@@ -7,7 +7,7 @@ import { QuickActionFAB } from "@/components/layout/QuickActionFAB";
 import type { FabAction } from "@/components/layout/QuickActionFAB";
 import { SpeedDialFAB } from "@/components/layout/SpeedDialFAB";
 import type { SpeedDialAction } from "@/components/layout/SpeedDialFAB";
-import { JobStatus, Prisma, PurchaseOrderStatus, PurchaseRequestStatus } from "@prisma/client";
+import { JobStatus, OrgModule, Prisma, PurchaseOrderStatus, PurchaseRequestStatus } from "@prisma/client";
 import { can } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import { requireOrgSession } from "@/lib/org-context";
@@ -15,6 +15,7 @@ import { sendTrialExpiryWarning } from "@/lib/email";
 import { checkIsPlatformAdmin } from "@/lib/platform-admin";
 import { getOrgModules } from "@/lib/module-access";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 
 // Module-level dedup: only send trial warning email once per server instance per org.
 const trialWarningSent = new Set<string>();
@@ -25,6 +26,11 @@ export default async function AppLayout({
   children: React.ReactNode;
 }) {
   const { session, user, orgId } = await requireOrgSession();
+
+  // Platform admins should not access tenant operations — send them to platform admin area
+  if (checkIsPlatformAdmin(user.email)) {
+    redirect("/platform-admin");
+  }
 
   const isPlatformAdmin = checkIsPlatformAdmin(user.email);
 
@@ -124,7 +130,7 @@ export default async function AppLayout({
   let openComplaintsCount = 0;
   let purchaseRequestAttentionCount = 0;
   let purchaseOrderAttentionCount = 0;
-  let enabledModules: Set<string> = new Set<string>();
+   let enabledModules: Set<OrgModule> = new Set<OrgModule>();
   let orgUsers: { id: string; name: string; email: string; role: string; isActive: boolean }[] = [];
 
   try {
@@ -165,7 +171,7 @@ export default async function AppLayout({
       canViewProcurement
         ? prisma.purchaseOrder.count({ where: purchaseOrderAttentionWhere }).catch(() => 0)
         : 0,
-      getOrgModules(orgId).catch(() => new Set<string>()),
+       getOrgModules(orgId).catch(() => new Set<OrgModule>()),
       user.role === "ADMIN"
         ? prisma.user.findMany({
             where: { orgId },
@@ -184,23 +190,24 @@ export default async function AppLayout({
 
   return (
     <div className="min-h-dvh overflow-x-clip md:flex md:h-screen md:overflow-hidden">
-      <ClientOnlySidebar
-        role={user.role}
-        permissions={user.permissions}
-        isPlatformAdmin={isPlatformAdmin}
-        enabledModules={enabledModules}
-        orgName={org?.name}
-        badges={{
-          receivedJobs: receivedJobsCount,
-          inventory: lowStockCount,
-          procurement: procurementAttentionCount,
-          purchaseRequests: purchaseRequestAttentionCount,
-          purchaseOrders: purchaseOrderAttentionCount,
-          paymentFollowups: paymentFollowupCount,
-          pendingRequests: pendingRequestsCount,
-          complaints: openComplaintsCount,
-        }}
-      />
+       <ClientOnlySidebar
+         role={user.role}
+         permissions={user.permissions}
+         isPlatformAdmin={isPlatformAdmin}
+         enabledModules={enabledModules}
+         orgName={org?.name}
+         orgId={orgId}
+         badges={{
+           receivedJobs: receivedJobsCount,
+           inventory: lowStockCount,
+           procurement: procurementAttentionCount,
+           purchaseRequests: purchaseRequestAttentionCount,
+           purchaseOrders: purchaseOrderAttentionCount,
+           paymentFollowups: paymentFollowupCount,
+           pendingRequests: pendingRequestsCount,
+           complaints: openComplaintsCount,
+         }}
+       />
       <div className="relative flex min-h-screen min-w-0 flex-1 flex-col overflow-x-clip md:h-full md:min-h-0">
         <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,rgba(230,198,92,0.06),transparent_50%),radial-gradient(ellipse_at_bottom_left,rgba(230,198,92,0.04),transparent_40%)]" />
         <Header userName={user.name} userEmail={user.email} userPhone={user.phone} role={user.role} permissions={user.permissions} isPlatformAdmin={isPlatformAdmin} orgName={org?.name ?? null} orgUsers={orgUsers} />
@@ -255,10 +262,10 @@ export default async function AppLayout({
       <div className="hidden lg:block">
         <AiGuideBubble />
       </div>
-      {/* Desktop-only legacy FAB (hidden on mobile) */}
-      <div className="hidden lg:block">
-        <QuickActionFAB actions={isSuspended ? [] : buildFabActions(user)} />
-      </div>
+       {/* Desktop-only legacy FAB (hidden on mobile) */}
+       <div className="hidden lg:block">
+         <QuickActionFAB actions={isSuspended ? [] : buildFabActions(user, enabledModules)} />
+       </div>
     </div>
   );
 }
@@ -268,9 +275,14 @@ export default async function AppLayout({
 // The home Quick Actions grid already covers the full set; the FAB is a
 // shortcut to the most logical action per context.
 
-function buildFabActions(user: { role: string; permissions?: string[] }): FabAction[] {
+function buildFabActions(
+  user: { role: string; permissions?: string[] },
+  enabledModules?: Set<OrgModule>,
+): FabAction[] {
   const u = user as Parameters<typeof can.createJob>[0];
-  if (!can.createJob(u)) return [];
+  if (!can.createJob(u) || (enabledModules && !enabledModules.has(OrgModule.JOBS))) {
+    return [];
+  }
   return [{
     label: "New Job",
     href: "/jobs/new",
@@ -288,11 +300,11 @@ function buildFabActions(user: { role: string; permissions?: string[] }): FabAct
 // Mobile speed-dial: New Job + AI Guide
 function buildSpeedDialActions(
   user: { role: string; permissions?: string[] },
-  enabledModules?: { has(value: "REPORTS"): boolean },
+  enabledModules?: Set<OrgModule>,
 ): SpeedDialAction[] {
   const u = user as Parameters<typeof can.createJob>[0];
   const actions: SpeedDialAction[] = [];
-  if (can.viewAccountsSummary(u) && (!enabledModules || enabledModules.has("REPORTS"))) {
+  if (can.viewAccountsSummary(u) && (!enabledModules || enabledModules.has(OrgModule.REPORTS))) {
     actions.push({
       label: "AI Guide",
       href: "/ai-insights",
@@ -306,7 +318,7 @@ function buildSpeedDialActions(
       ),
     });
   }
-  if (can.createJob(u)) {
+  if (can.createJob(u) && (!enabledModules || enabledModules.has(OrgModule.JOBS))) {
     actions.push({
       label: "New Job",
       href: "/jobs/new",

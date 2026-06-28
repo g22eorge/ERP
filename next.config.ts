@@ -39,7 +39,7 @@ const CSP = [
 
 const nextConfig: NextConfig = {
   turbopack: { root: process.cwd() },
-  allowedDevOrigins: ['duuka.test', 'tiis.netlify.app'],
+  allowedDevOrigins: ['duuka.test', 'tiis.test', 'nangsgadgets.test'],
   async headers() {
     const securityHeaders = [
       { key: "X-Content-Type-Options", value: "nosniff" },

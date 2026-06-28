@@ -339,14 +339,24 @@ async function deliverEmail(row: {
   body: string;
   type: OutboundMessageType;
   repairRequestId: string | null;
+  orgId: string | null;
 }) {
   const to = row.to.split(",").map((t) => t.trim()).filter(Boolean);
 
-  // Use a dedicated alerts sender domain (Resend verifies sender domains).
-  // Set RESEND_ALERTS_FROM to configure the sender address.
   const from =
     process.env.RESEND_ALERTS_FROM ||
     "Duuka ProMax Alerts <alerts@app.eagleinfosolutions.com>";
+
+  let orgBranding: { name: string; primaryColor?: string | null; logoUrl?: string | null } | null = null;
+  if (row.orgId) {
+    const org = await prisma.organization.findUnique({
+      where: { id: row.orgId },
+      select: { name: true, primaryColor: true, logoUrl: true },
+    }).catch(() => null);
+    if (org) {
+      orgBranding = { name: org.name, primaryColor: org.primaryColor, logoUrl: org.logoUrl };
+    }
+  }
 
   // Prefer a structured template when we have the DB id.
   if (row.type === "REPAIR_REQUEST_EMAIL_ALERT" && row.repairRequestId) {
@@ -363,10 +373,21 @@ async function deliverEmail(row: {
         model: true,
         problemDescription: true,
         handoverMethod: true,
+        orgId: true,
       },
     });
 
     if (request) {
+      if (!orgBranding && request.orgId) {
+        const org = await prisma.organization.findUnique({
+          where: { id: request.orgId },
+          select: { name: true, primaryColor: true, logoUrl: true },
+        }).catch(() => null);
+        if (org) {
+          orgBranding = { name: org.name, primaryColor: org.primaryColor, logoUrl: org.logoUrl };
+        }
+      }
+
       const appUrl = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "") || process.env.APP_URL?.replace(/\/$/, "");
       const intakeUrl = appUrl ? `${appUrl}/intake/${row.repairRequestId}` : null;
 
@@ -398,6 +419,7 @@ async function deliverEmail(row: {
         problemDescription: request.problemDescription,
         handoverMethod: request.handoverMethod,
         intakeUrl,
+         branding: orgBranding ?? { orgName: "Service Portal" },
       });
 
       return sendEmail({ to, subject, text, react, from });

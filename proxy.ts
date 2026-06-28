@@ -66,6 +66,8 @@ export async function proxy(req: NextRequest) {
       res.headers.set("x-org-name", tenant.name);
       res.headers.set("x-org-slug", tenant.slug);
       res.headers.set("x-org-plan", tenant.plan);
+      if (tenant.primaryColor) res.headers.set("x-org-primary-color", tenant.primaryColor);
+      if (tenant.logoUrl) res.headers.set("x-org-logo-url", tenant.logoUrl);
     }
     return res;
   };

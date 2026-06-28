@@ -8,6 +8,8 @@ interface OrgBranding {
   name: string;
   logoUrl?: string | null;
   primaryColor?: string | null;
+  domain?: string | null;
+  homepageUrl?: string | null;
 }
 
 interface ThemeContextValue {

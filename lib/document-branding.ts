@@ -166,6 +166,15 @@ async function getViaRaw(orgId?: string) {
           SELECT * FROM "DocumentBrandingSettings" WHERE id = 'singleton' LIMIT 1
         `;
 
+    // Fetch org-level branding to merge as fallback
+    let orgBranding: { logoUrl: string | null; primaryColor: string | null } | null = null;
+    if (orgId) {
+      orgBranding = await prisma.organization.findUnique({
+        where: { id: orgId },
+        select: { logoUrl: true, primaryColor: true },
+      }).catch(() => null);
+    }
+
     if (!rows[0]) {
       try {
         await prisma.$executeRawUnsafe(
@@ -193,10 +202,21 @@ async function getViaRaw(orgId?: string) {
         // Row may already exist (PK or orgId UNIQUE from Prisma-managed schema on Turso).
         // INSERT OR IGNORE handles most cases; this catch is a safety net for edge cases.
       }
-      return defaultBranding;
+      const result = { ...defaultBranding };
+      if (orgBranding) {
+        result.companyLogoUrl = orgBranding.logoUrl ?? defaultBranding.companyLogoUrl;
+        result.primaryColor = orgBranding.primaryColor ?? defaultBranding.primaryColor;
+      }
+      return result;
     }
 
-    return coerceRow(rows[0]);
+    const coerced = coerceRow(rows[0]);
+    // Merge org-level branding when document settings are empty
+    if (orgBranding) {
+      coerced.companyLogoUrl = coerced.companyLogoUrl || (orgBranding.logoUrl ?? coerced.companyLogoUrl);
+      coerced.primaryColor = orgBranding.primaryColor ?? coerced.primaryColor;
+    }
+    return coerced;
   } catch {
     return defaultBranding;
   }

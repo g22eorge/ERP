@@ -7,20 +7,34 @@ import {
   Heading,
   Hr,
   Html,
+  Img,
   Preview,
   Section,
   Text,
 } from "@react-email/components";
 
+export type EmailBranding = {
+  orgName: string;
+  logoUrl?: string | null;
+  primaryColor?: string | null;
+};
+
+function getAccentColor(color: string | null | undefined): string {
+  return color && color.trim() ? color.trim() : "#4F8EF7";
+}
+
 export function EmailLayout({
   preview,
   title,
   children,
+  branding,
 }: {
   preview: string;
   title: string;
   children: React.ReactNode;
+  branding?: EmailBranding;
 }) {
+  const accent = getAccentColor(branding?.primaryColor);
   return (
     <Html>
       <Head />
@@ -28,9 +42,13 @@ export function EmailLayout({
       <Body style={body}>
         <Container style={container}>
           <Section style={header}>
-            <Heading as="h1" style={h1}>
-              {title}
-            </Heading>
+            {branding?.logoUrl ? (
+              <Img src={branding.logoUrl} alt={branding.orgName} width={120} style={{ objectFit: "contain", marginBottom: 8 }} />
+            ) : (
+              <Heading as="h1" style={{ ...h1, color: accent }}>
+                 {branding?.orgName ?? "Service Portal"}
+              </Heading>
+            )}
           </Section>
 
           <Section style={content}>{children}</Section>

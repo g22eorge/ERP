@@ -6,6 +6,7 @@ import { Inter } from "next/font/google";
 
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
 import { prisma } from "@/lib/prisma";
+import { getThemeCssVars } from "@/lib/tenant-theme";
 import "./globals.css";
 
 // Inter — industry standard for business SaaS dashboards (Stripe, Linear, Figma).
@@ -24,7 +25,7 @@ const ogImage = `${siteUrl}/opengraph-image`;
 
 export async function generateMetadata(): Promise<Metadata> {
   const headersList = await headers();
-  const orgName = headersList.get("x-org-name") ?? "Duuka Pro Max";
+  const orgName = headersList.get("x-org-name") ?? "Service Portal";
   const siteName = orgName;
 
   return {
@@ -81,34 +82,31 @@ export default async function RootLayout({
 
   const themeClass = stored === "light" ? "light" : "theme-blackgold";
 
-  // Resolve tenant branding from the response headers set by the proxy.
-  const headersList = await headers();
-  const orgId = headersList.get("x-org-id");
-  let orgBranding: { name: string; logoUrl?: string | null; primaryColor?: string | null } | null = null;
-  if (orgId) {
-    const org = await prisma.organization.findUnique({
-      where: { id: orgId },
-      select: { name: true, logoUrl: true, primaryColor: true },
-    });
-    if (org) {
-      orgBranding = { name: org.name, logoUrl: org.logoUrl ?? null, primaryColor: org.primaryColor ?? null };
-    }
-  }
-
-  // If we have an accent color from the organization, apply it as a CSS custom property on the <html> element.
-  const accentStyle = orgBranding?.primaryColor
-    ? { "--accent": orgBranding.primaryColor } as React.CSSProperties
-    : undefined;
+   // Resolve tenant branding from the response headers set by the proxy.
+   const headersList = await headers();
+   const orgId = headersList.get("x-org-id");
+   let orgForContext: { name: string; logoUrl?: string | null; primaryColor?: string | null; domain?: string | null; homepageUrl?: string | null } | null = null;
+   let themeStyle: React.CSSProperties = {};
+   if (orgId) {
+     const org = await prisma.organization.findUnique({
+       where: { id: orgId },
+       select: { name: true, logoUrl: true, primaryColor: true, slug: true, domain: true, homepageUrl: true },
+     });
+     if (org) {
+       orgForContext = { name: org.name, logoUrl: org.logoUrl ?? null, primaryColor: org.primaryColor ?? null, domain: org.domain ?? null, homepageUrl: org.homepageUrl ?? null };
+       themeStyle = getThemeCssVars(org.slug, org.primaryColor ?? undefined);
+     }
+   }
 
   return (
-    <html lang="en" className={`${inter.variable} h-full antialiased${themeClass ? " " + themeClass : ""}`} suppressHydrationWarning style={accentStyle}>
-      <body className="min-h-full text-[var(--ink)]" style={{ background: "var(--page-bg)" }}>
-        <ThemeProvider initialTheme={initialTheme} org={orgBranding}>
-          {children}
-          <Toaster richColors />
-        </ThemeProvider>
-        <Analytics />
-      </body>
-    </html>
-  );
+     <html lang="en" className={`${inter.variable} h-full antialiased${themeClass ? " " + themeClass : ""}`} suppressHydrationWarning style={themeStyle}>
+       <body className="min-h-full text-[var(--ink)]" style={{ background: "var(--page-bg)" }}>
+         <ThemeProvider initialTheme={initialTheme} org={orgForContext}>
+           {children}
+           <Toaster richColors />
+         </ThemeProvider>
+         <Analytics />
+       </body>
+     </html>
+   );
 }

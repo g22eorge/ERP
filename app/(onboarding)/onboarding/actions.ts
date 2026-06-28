@@ -73,17 +73,21 @@ export async function createOrganization(
   }
 
   // Determine the plan tier that satisfies all selected modules.
-  // This is stored on the org so billing knows what to charge after the trial.
   const recommendedPlan = recommendPlanForModules(modules);
 
   const trialEndsAt = new Date();
   trialEndsAt.setDate(trialEndsAt.getDate() + 60);
+
+  // Compute temporary domain (subdomain of the base tenant domain)
+  const tenantBaseDomain = process.env.NEXT_PUBLIC_TENANT_BASE_DOMAIN ?? "duuka.test";
+  const domain = `${slug}.${tenantBaseDomain}`;
 
   await prisma.$transaction(async (tx) => {
     const org = await tx.organization.create({
       data: {
         name: businessName,
         slug,
+        domain,
         trialEndsAt,
         billingStatus: "TRIALING",
         plan: recommendedPlan,
@@ -108,5 +112,6 @@ export async function createOrganization(
 
   void sendWelcomeEmail(session.user.email, session.user.name, businessName);
 
-  redirect("/dashboard");
+  // Redirect to the new tenant's domain dashboard
+  redirect(`https://${domain}/dashboard`);
 }

@@ -29,6 +29,7 @@ import { ensureDefaultAiKnowledge } from "@/lib/ai-knowledge";
 
 const PROTECTED_SEED_TABLES = ["AuditLog", "Photo", "Job", "ClientNote", "Client"] as const;
 const TIIS_ORG_ID = "org_tiis_01";
+const NANGS_ORG_ID = "org_nangs_01";
 
 // ── Guard ────────────────────────────────────────────────────────────────────
 
@@ -440,28 +441,46 @@ async function main() {
         id: TIIS_ORG_ID,
         name: "Techserve ICT Solutions",
         slug: "techserve",
-        domain: "tiis.netlify.app",
+        domain: "tiis.test",
         plan: "GROWTH",
         baseCurrency: "UGX",
+        primaryColor: "#4F8EF7",
       },
     });
   } else {
     await prisma.organization.upsert({
       where: { id: TIIS_ORG_ID },
-      update: { name: "Techserve ICT Solutions", slug: "techserve", domain: "tiis.netlify.app", plan: "GROWTH", isActive: true },
+      update: { name: "Techserve ICT Solutions", slug: "techserve", domain: "tiis.test", plan: "GROWTH", isActive: true, primaryColor: "#4F8EF7" },
       create: {
         id: TIIS_ORG_ID,
         name: "Techserve ICT Solutions",
         slug: "techserve",
-        domain: "tiis.netlify.app",
+        domain: "tiis.test",
         plan: "GROWTH",
         isActive: true,
         baseCurrency: "UGX",
+        primaryColor: "#4F8EF7",
       },
     });
   }
 
-  // Module grants
+  // ─── Nangs Gadgets ─────────────────────────────────────────────────────────
+  await prisma.organization.upsert({
+    where: { id: NANGS_ORG_ID },
+    update: { name: "Nangs Gadgets", slug: "nangs-gadgets", domain: "nangsgadgets.test", plan: "GROWTH", isActive: true, baseCurrency: "UGX", primaryColor: "#10B981" },
+    create: {
+      id: NANGS_ORG_ID,
+      name: "Nangs Gadgets",
+      slug: "nangs-gadgets",
+      domain: "nangsgadgets.test",
+      plan: "GROWTH",
+      isActive: true,
+      baseCurrency: "UGX",
+      primaryColor: "#10B981",
+    },
+  });
+
+  // ─── Module grants (TIIS) ──────────────────────────────────────────────────
   const modules = [
     "JOBS",
     "INVENTORY",
@@ -481,6 +500,22 @@ async function main() {
       create: { orgId: TIIS_ORG_ID, module: mod },
     });
   }
+
+  // ─── Module grants (Nangs Gadgets) ──────────────────────────────────────────
+  for (const mod of modules) {
+    await prisma.orgModuleGrant.upsert({
+      where: { orgId_module: { orgId: NANGS_ORG_ID, module: mod } },
+      update: {},
+      create: { orgId: NANGS_ORG_ID, module: mod },
+    });
+  }
+
+  // ─── Document branding settings (Nangs Gadgets) ───────────────────────────
+  await prisma.documentBrandingSettings.upsert({
+    where: { orgId: NANGS_ORG_ID },
+    update: {},
+    create: { orgId: NANGS_ORG_ID },
+  });
 
   console.log("Organisation ready.");
 

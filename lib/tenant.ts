@@ -12,6 +12,8 @@ export async function resolveTenant(host: string | null | undefined): Promise<{
   slug: string;
   domain: string | null;
   plan: string;
+  primaryColor?: string | null;
+  logoUrl?: string | null;
 } | null> {
   const normalizedHost = normalizeHost(host);
   if (!normalizedHost) return null;
@@ -27,6 +29,8 @@ export async function resolveTenant(host: string | null | undefined): Promise<{
       slug: true,
       domain: true,
       plan: true,
+      primaryColor: true,
+      logoUrl: true,
     },
   });
 

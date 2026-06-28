@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { getPlatformSettings, getPlatformSetting } from "@/lib/platform-settings";
 import { requirePlatformAdmin } from "@/lib/platform-admin";
 import { PesapalSettingsForm } from "@/components/platform/PesapalSettingsForm";

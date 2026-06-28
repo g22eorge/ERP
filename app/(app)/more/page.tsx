@@ -1,13 +1,9 @@
-/**
- * /more — Full-screen mobile navigation hub.
- * Replaces the old bottom-sheet drawer. Opens like a native screen.
- * Desktop: renders the same content but inside the normal sidebar layout.
- */
 import Link from "next/link";
 
 import { can } from "@/lib/permissions";
 import { requireOrgSession } from "@/lib/org-context";
 import { getOrgModules } from "@/lib/module-access";
+import { prisma } from "@/lib/prisma";
 
 // ── Section icon helper ────────────────────────────────────────────────────────
 
@@ -37,7 +33,7 @@ function NavRow({
   label: string;
   badge?: number;
   iconBg?: string;
-  description?: string; // kept for backward compat but not rendered — keeps UI clean
+  description?: string;
 }) {
   return (
     <Link
@@ -81,6 +77,8 @@ function SectionHeader({ title }: { title: string }) {
 
 export default async function MorePage() {
   const { user, orgId } = await requireOrgSession();
+  const org = await prisma.organization.findUnique({ where: { id: orgId }, select: { name: true } }).catch(() => null);
+   const companyName = org?.name ?? "Service Portal";
   const perm = { role: user.role, permissions: user.permissions ?? [] };
   const mods = await getOrgModules(orgId);
   const ok = (key: string) => !key || mods.has(key as never);
@@ -194,7 +192,7 @@ export default async function MorePage() {
             {["ADMIN","OPS","FRONT_DESK","MANAGER"].includes(user.role) && (
               <NavRow href="/pos/shifts" label="Cashier Shifts" iconBg="bg-indigo-500/15"
                 description="Daily shift summaries"
-                icon={<ItemIcon d={["M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z","M12 6v6l4 2"]} color="text-indigo-500" />}
+                icon={<ItemIcon d={["M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z","M12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"]} color="text-indigo-500" />}
               />
             )}
           </div>
@@ -210,7 +208,7 @@ export default async function MorePage() {
             {can.manageUsers(perm) && (
               <NavRow href="/settings/users" label="Users & Roles" iconBg="bg-blue-500/15"
                 description="Manage team access and permissions"
-                icon={<ItemIcon d={["M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2","M23 21v-2a4 4 0 0 0-3-3.87","M16 3.13a4 4 0 0 1 0 7.75","M12 7a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"]} color="text-blue-500" />}
+                icon={<ItemIcon d={["M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2","M23 21v-2a4 4 0 0 0-3-3.87","M16 3.13a4 4 0 0 1 0 7.75","M12 7a4 4 0 1 0 0-8 4 4 0 0 0 0-8z"]} color="text-blue-500" />}
               />
             )}
 
@@ -266,7 +264,7 @@ export default async function MorePage() {
 
       {/* ── App version ──────────────────────────────────────────────── */}
       <p className="mt-6 px-4 text-center text-[12px] text-[var(--ink-muted)]/40">
-        Techserve ICT Solutions v{APP_VERSION}
+        {companyName} v{APP_VERSION}
       </p>
 
     </div>

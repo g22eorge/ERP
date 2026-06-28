@@ -215,9 +215,54 @@ export default async function DashboardPage() {
             </Link>
           ) : null}
         </div>
-      </div>
+       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+       {/* Company Details */}
+       <div className="rounded-xl border border-[var(--line)] bg-[var(--panel)] p-4">
+         <h2 className="text-sm font-bold text-[var(--ink)] mb-2">Company Details</h2>
+         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+           <div className="space-y-1">
+             <p className="text-xs font-bold uppercase tracking-[0.15em] text-[var(--ink-muted)]">Domain</p>
+             <p className="text-sm text-[var(--ink)]">{org.domain || "-"}</p>
+           </div>
+           <div className="space-y-1">
+             <p className="text-xs font-bold uppercase tracking-[0.15em] text-[var(--ink-muted)]">Homepage</p>
+             <p className="text-sm">
+               {org.homepageUrl ? (
+                 <a href={org.homepageUrl} target="_blank" rel="noopener noreferrer" className="text-[var(--accent)] hover:underline">
+                   {org.homepageUrl.replace(/^https?:\/\//, "")}
+                 </a>
+               ) : (
+                 <span className="text-[var(--ink-muted)]">-</span>
+               )}
+             </p>
+           </div>
+           <div className="space-y-1">
+             <p className="text-xs font-bold uppercase tracking-[0.15em] text-[var(--ink-muted)]">License Key</p>
+             <p className="text-sm font-mono text-[var(--ink)]">
+               {org.licenseKey ? `••••••••${org.licenseKey.slice(-4)}` : "-"}
+             </p>
+           </div>
+           <div className="space-y-1">
+             <p className="text-xs font-bold uppercase tracking-[0.15em] text-[var(--ink-muted)]">License Expires</p>
+             <p className="text-sm text-[var(--ink)]">
+               {org.licenseExpires ? formatEATDate(org.licenseExpires) : "-"}
+             </p>
+           </div>
+           <div className="space-y-1">
+             <p className="text-xs font-bold uppercase tracking-[0.15em] text-[var(--ink-muted)]">Primary Color</p>
+             <div className="flex items-center gap-2">
+               <div
+                 className="h-4 w-4 rounded-full border border-[var(--line)]"
+                 style={{ backgroundColor: org.primaryColor || "var(--accent)" }}
+               />
+               <span className="text-sm text-[var(--ink)]">{org.primaryColor || "-"}</span>
+             </div>
+           </div>
+         </div>
+       </div>
+
+       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {metricCards.map((card) => (
           <CardShell key={card.label} href={card.href}>
             <div className="flex items-start justify-between gap-3">

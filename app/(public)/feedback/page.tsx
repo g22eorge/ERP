@@ -7,6 +7,8 @@ import {
   COMPLAINT_CHANNEL_WEB,
 } from "@/lib/complaints";
 import type { ComplaintCategory } from "@prisma/client";
+import { headers } from "next/headers";
+import { resolveTenant } from "@/lib/tenant";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +23,12 @@ export default async function FeedbackPage({
   const ref = typeof params.ref === "string" ? params.ref.trim().toUpperCase() : "";
   const submitted = typeof params.submitted === "string" ? params.submitted : "";
   const error = typeof params.error === "string" ? params.error : "";
+
+  // Resolve tenant for branding
+  const headersList = await headers();
+  const host = headersList.get("host");
+  const org = host ? await resolveTenant(host) : null;
+   const companyName = org?.name ?? "Service Portal";
 
   // Look up job by job number
   let jobInfo: {
@@ -104,7 +112,7 @@ export default async function FeedbackPage({
   // Confirmation screen
   if (submitted) {
     return (
-      <div className="min-h-screen bg-[var(--bg)] flex items-center justify-center p-4">
+      <div className="min-h-screen bg-[var(--bg)] flex items-center-center p-4">
         <div className="w-full max-w-md space-y-4">
           <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-6 text-center dark:border-emerald-500/30 dark:bg-emerald-500/10">
             <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-500/20">
@@ -146,7 +154,7 @@ export default async function FeedbackPage({
       <div className="mx-auto max-w-lg space-y-4 py-8">
         <div className="text-center">
           <p className="text-[12px] font-bold uppercase tracking-[0.2em] text-[var(--ink-muted)]">
-            Techserve ICT Solutions
+            {companyName}
           </p>
           <h1 className="mt-1 text-xl font-black text-[var(--ink)]">Submit a Complaint</h1>
           <p className="mt-1 text-sm text-[var(--ink-muted)]">
@@ -244,7 +252,7 @@ export default async function FeedbackPage({
             Submit Complaint
           </button>
           <p className="text-center text-[12px] text-[var(--ink-muted)]">
-            You will receive a reference number. We handle complaints per ISO 10002:2018.
+            We handle complaints per ISO 10002:2018.
           </p>
         </form>
       </div>

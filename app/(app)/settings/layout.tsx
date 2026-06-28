@@ -38,6 +38,22 @@ export default async function SettingsLayout({ children }: { children: ReactNode
               icon: <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4" aria-hidden="true"><path fillRule="evenodd" d="M4 4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4Zm3 1.5a.75.75 0 0 1 .75-.75h4.5a.75.75 0 0 1 .75.75v9a.75.75 0 0 1-.75.75H7.75a.75.75 0 0 1-.75-.75v-9Z" clipRule="evenodd" /></svg>,
             }
           : null,
+         user.role === "ADMIN"
+           ? {
+               href: "/settings/subscription",
+               label: "Subscription",
+               description: "Plan and billing overview",
+               icon: <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4" aria-hidden="true"><path fillRule="evenodd" d="M10 2a1 1 0 0 1 1 1v5.268l2.35-2.35a1 1 0 1 1 1.414 1.414l-3 3a1 1 0 0 1-1.414 0l-3-3a1 1 0 0 1 1.414-1.414L9 8.268V3a1 1 0 0 1 1-1Z" clipRule="evenodd" /></svg>,
+             }
+           : null,
+         user.role === "ADMIN"
+           ? {
+               href: "/settings/pages",
+               label: "Pages",
+               description: "Customize public and app pages",
+               icon: <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4" aria-hidden="true"><path fillRule="evenodd" d="M4 4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4Zm6 4a1 1 0 0 0-1-1H9a1 1 0 1 0 0 2h2a1 1 0 0 0 1-1Zm0 4a1 1 0 0 0-1-1H5a1 1 0 1 0 0 2h4a1 1 0 0 0 1-1Z" clipRule="evenodd" /></svg>,
+             }
+           : null,
       ].filter(Boolean) as SettingsNavGroup["items"],
     },
   ].filter((g) => g.items.length > 0);

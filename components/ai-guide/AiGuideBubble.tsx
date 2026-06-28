@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 import { usePathname } from "next/navigation";
+import { useTheme } from "@/components/layout/ThemeProvider";
 
 // ── Icons ─────────────────────────────────────────────────────────────────────
 
@@ -108,6 +109,10 @@ function getDefaultPos() {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) return JSON.parse(saved) as { x: number; y: number };
   } catch { /**/ }
+  // SSR guard: if window not available, return a safe off-screen default
+  if (typeof window === 'undefined') {
+    return { x: MARGIN, y: MARGIN };
+  }
   // Default: right side, stacked ABOVE the gold FAB (+) button.
   // FAB sits at bottom-[64+12=76px]; AI bubble sits 64px above that.
   // Stack from bottom: [bottom-nav 64] [12 gap] [FAB 52] [12 gap] [AI 52]
@@ -118,8 +123,9 @@ function getDefaultPos() {
 }
 
 function clamp(x: number, y: number) {
+  if (typeof window === 'undefined') return { x, y };
   return {
-    x: Math.max(MARGIN, Math.min(x, window.innerWidth  - BUBBLE_SIZE - MARGIN)),
+    x: Math.max(MARGIN, Math.min(x, window.innerWidth - BUBBLE_SIZE - MARGIN)),
     y: Math.max(MARGIN, Math.min(y, window.innerHeight - BUBBLE_SIZE - MARGIN)),
   };
 }
@@ -134,69 +140,73 @@ const SUGGESTIONS = [
 // ── Main component ────────────────────────────────────────────────────────────
 
 export function AiGuideBubble() {
-  const pathname = usePathname();
-  const [open, setOpen]             = useState(false);
-  const [minimised, setMinimised]   = useState(false);
-  const [messages, setMessages]     = useState<Message[]>([{
-    id: "welcome", role: "model",
-    text: "Hi! I'm your Techserve ICT Solutions guide. Ask me anything about using the system — creating jobs, managing inventory, finance reports, and more.",
-  }]);
-  const [inputValue, setInputValue] = useState("");
-  const [busy, setBusy]             = useState(false);
+   const { org } = useTheme();
+   const pathname = usePathname();
+   const [open, setOpen]             = useState(false);
+   const [minimised, setMinimised]   = useState(false);
+   const [messages, setMessages]     = useState<Message[]>([{
+     id: "welcome", role: "model",
+     text: org?.name
+       ? `Hi! I'm your ${org.name} guide. Ask me anything about using the system — creating jobs, managing inventory, finance reports, and more.`
+       : "Hi! I'm your AI guide. Ask me anything about using the system — creating jobs, managing inventory, finance reports, and more.",
+   }]);
+   const [inputValue, setInputValue] = useState("");
+   const [busy, setBusy]             = useState(false);
+   const [pos, setPos]               = useState<{ x: number; y: number } | null>(null);
+   const [mounted, setMounted]       = useState(false);
 
-  const bottomRef = useRef<HTMLDivElement>(null);
-  const inputRef  = useRef<HTMLTextAreaElement>(null);
-  const wrapRef   = useRef<HTMLDivElement>(null);
+   const bottomRef = useRef<HTMLDivElement>(null);
+   const inputRef  = useRef<HTMLTextAreaElement>(null);
+   const wrapRef   = useRef<HTMLDivElement>(null);
 
-   // ── Drag ──────────────────────────────────────────────────────────────────
-   const [pos, setPos]   = useState<{ x: number; y: number } | null>(() => getDefaultPos());
    const drag = useRef<{ sx: number; sy: number; ox: number; oy: number } | null>(null);
    const didDrag = useRef(false);
 
-  const onPtrDown = useCallback((e: React.PointerEvent) => {
-    if (open) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    drag.current = { sx: e.clientX, sy: e.clientY, ox: pos?.x ?? 0, oy: pos?.y ?? 0 };
-    didDrag.current = false;
-  }, [open, pos]);
+   useEffect(() => {
+     setMounted(true);
+     // Initialize position on client after mount
+     setPos(getDefaultPos());
+   }, []);
 
-  const onPtrMove = useCallback((e: React.PointerEvent) => {
-    if (!drag.current) return;
-    const dx = e.clientX - drag.current.sx;
-    const dy = e.clientY - drag.current.sy;
-    // Raise threshold so minor touch jitter doesn't block open
-    if (Math.abs(dx) > 8 || Math.abs(dy) > 8) didDrag.current = true;
-    setPos(clamp(drag.current.ox + dx, drag.current.oy + dy));
-  }, []);
+   const onPtrDown = useCallback((e: React.PointerEvent) => {
+     if (open) return;
+     e.currentTarget.setPointerCapture(e.pointerId);
+     drag.current = { sx: e.clientX, sy: e.clientY, ox: pos?.x ?? 0, oy: pos?.y ?? 0 };
+     didDrag.current = false;
+   }, [open, pos]);
 
-  const onPtrUp = useCallback(() => {
-    if (!drag.current) return;
-    drag.current = null;
-    // Only save position on drag; open/close is handled by onClick
-    if (didDrag.current) {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(pos)); } catch { /**/ }
-    }
-  }, [pos]);
+   const onPtrMove = useCallback((e: React.PointerEvent) => {
+     if (!drag.current) return;
+     const dx = e.clientX - drag.current.sx;
+     const dy = e.clientY - drag.current.sy;
+     if (Math.abs(dx) > 8 || Math.abs(dy) > 8) didDrag.current = true;
+     setPos(clamp(drag.current.ox + dx, drag.current.oy + dy));
+   }, []);
 
-   // Close panel on route change
-   // eslint-disable-next-line react-hooks/set-state-in-effect
+   const onPtrUp = useCallback(() => {
+     if (!drag.current) return;
+     drag.current = null;
+     if (didDrag.current) {
+       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(pos)); } catch { /**/ }
+     }
+   }, [pos]);
+
    useEffect(() => { setOpen(false); }, [pathname]);
 
-  // Close on outside click
-  useEffect(() => {
-    if (!open) return;
-    const h = (e: MouseEvent) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
-        setOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", h);
-    return () => document.removeEventListener("mousedown", h);
-  }, [open]);
+   useEffect(() => {
+     if (!open) return;
+     const h = (e: MouseEvent) => {
+       if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
+         setOpen(false);
+       }
+     };
+     document.addEventListener("mousedown", h);
+     return () => document.removeEventListener("mousedown", h);
+   }, [open]);
 
-  useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+   useEffect(() => {
+     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+   }, [messages]);
 
   // ── Send ──────────────────────────────────────────────────────────────────
   async function send(text: string) {
@@ -229,7 +239,8 @@ export function AiGuideBubble() {
   }
 
   // Compute panel position relative to bubble
-  const panelPos = pos ? (() => {
+  const panelPos = pos && (() => {
+    if (typeof window === 'undefined') return null;
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     const pw = Math.min(360, vw - MARGIN * 2);
@@ -240,7 +251,7 @@ export function AiGuideBubble() {
       ? pos.y + BUBBLE_SIZE + 8
       : Math.max(MARGIN, pos.y - ph - 8);
     return { left, top, width: pw };
-  })() : null;
+  })();
 
   if (!pos) return null;
 
@@ -263,10 +274,10 @@ export function AiGuideBubble() {
       >
         {/* Icon morphs: sparkles → X */}
         <span className={`absolute transition-all duration-200 ${open ? "opacity-0 scale-50 rotate-90" : "opacity-100 scale-100 rotate-0"}`}>
-          <IconSparkles className="h-[22px] w-[22px] text-black" />
+          <IconSparkles className="h-[22px] w-[22px] text-[var(--ink)]" />
         </span>
         <span className={`absolute transition-all duration-200 ${open ? "opacity-100 scale-100 rotate-0" : "opacity-0 scale-50 -rotate-90"}`}>
-          <IconX className="h-[22px] w-[22px] text-black" />
+          <IconX className="h-[22px] w-[22px] text-[var(--ink)]" />
         </span>
       </button>
 
@@ -295,18 +306,18 @@ export function AiGuideBubble() {
             style={{ background: "var(--accent)" }}
             onClick={() => setMinimised((v) => !v)}
           >
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-black/20">
-              <IconBot className="h-4 w-4 text-black" />
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--accent)]/15">
+              <IconBot className="h-4 w-4 text-[var(--accent)]" />
             </div>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-[13px] font-black leading-tight text-black">Techserve ICT Solutions AI Guide</p>
-              <p className="truncate text-[12px] font-medium text-black/60">
-                {minimised ? "Tap to expand" : "Ask me anything"}
-              </p>
-            </div>
+             <div className="min-w-0 flex-1">
+               <p className="truncate text-[13px] font-black leading-tight text-[var(--ink)]">{org?.name ?? "AI"} Guide</p>
+               <p className="truncate text-[12px] font-medium text-[var(--ink-muted)]">
+                 {minimised ? "Tap to expand" : "Ask me anything"}
+               </p>
+             </div>
             {/* Chevron indicates minimise/expand */}
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="black" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"
-              className={`shrink-0 opacity-60 transition-transform duration-200 ${minimised ? "rotate-180" : "rotate-0"}`} aria-hidden>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"
+              className={`shrink-0 opacity-60 text-[var(--ink)] transition-transform duration-200 ${minimised ? "rotate-180" : "rotate-0"}`} aria-hidden>
               <path d="M6 9l6 6 6-6"/>
             </svg>
           </div>
@@ -325,7 +336,7 @@ export function AiGuideBubble() {
                   )}
                   <div className={`max-w-[82%] rounded-2xl px-3 py-2 leading-relaxed ${
                     msg.role === "user"
-                      ? "rounded-br-sm bg-[var(--accent)] text-black"
+                      ? "rounded-br-sm bg-[var(--accent)] text-[var(--panel-strong)]"
                       : "rounded-bl-sm bg-[var(--panel-strong)] text-[var(--ink)]"
                   }`}>
                     {msg.role === "model" ? (
@@ -372,12 +383,13 @@ export function AiGuideBubble() {
                 className="min-h-[36px] flex-1 resize-none rounded-xl border border-[var(--line)] bg-[var(--panel-strong)] px-3 py-2 text-[13px] text-[var(--ink)] outline-none placeholder:text-[var(--ink-muted)] focus:border-[var(--accent)]/50"
                 style={{ maxHeight: 80 }}
               />
-              <button
-                onClick={() => send(inputValue)}
-                disabled={busy || !inputValue.trim()}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--accent)] text-black transition disabled:opacity-40 active:scale-95"
-                aria-label="Send"
-              >
+                <button
+                  type="button"
+                  onClick={() => send(inputValue)}
+                  disabled={!inputValue.trim() || busy}
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--accent)] text-[var(--panel-strong)] transition disabled:opacity-40 active:scale-95"
+                  aria-label="Send"
+                >
                 {busy ? <IconLoader className="h-4 w-4" /> : <IconSend className="h-4 w-4" />}
               </button>
             </div>
