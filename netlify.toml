@@ -4,12 +4,12 @@
 
 [[redirects]]
   from = "https://care.techserveict.com/*"
-  to = "https://tiis.netlify.app/:splat"
+  to = "https://tsict.netlify.app/:splat"
   status = 301
   force = true
 
 [[redirects]]
   from = "http://care.techserveict.com/*"
-  to = "https://tiis.netlify.app/:splat"
+  to = "https://tsict.netlify.app/:splat"
   status = 301
   force = true
